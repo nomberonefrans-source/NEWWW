@@ -1,0 +1,33 @@
+# Godot 4
+.godot/
+.export/
+export_credentials.cfg
+*.translation
+*.tmp
+*.log
+
+# Packages and local builds
+/build/
+/dist/
+/exports/
+*.exe
+*.pck
+*.x86_64
+*.zip
+*.tpz
+
+# Machine-specific files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+.env
+.env.*
+*.key
+*.pem
+*.p12
+*.pfx
+*.keystore
+/userdata/
+/profiles/
+settings.cfg
