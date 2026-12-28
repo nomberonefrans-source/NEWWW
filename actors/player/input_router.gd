@@ -3,12 +3,13 @@ extends RefCounted
 
 const BUTTONS: Array[StringName] = [
 	&"dash", &"jump", &"slide", &"snap", &"fire", &"alt_fire", &"use", &"palm", &"restart",
-	&"slot_1", &"previous", &"next",
+	&"slot_1", &"slot_2", &"slot_3", &"slot_4", &"slot_5", &"slot_6", &"hook", &"previous", &"next",
 ]
 const PAD_NAMES := {
 	JOY_BUTTON_LEFT_SHOULDER: "LB", JOY_BUTTON_RIGHT_SHOULDER: "RB",
 	JOY_BUTTON_RIGHT_STICK: "RS", JOY_BUTTON_A: "A", JOY_BUTTON_B: "B",
 	JOY_BUTTON_Y: "Y", JOY_BUTTON_X: "X", JOY_BUTTON_DPAD_DOWN: "↓",
+	JOY_BUTTON_DPAD_LEFT: "←", JOY_BUTTON_DPAD_RIGHT: "→", JOY_BUTTON_DPAD_UP: "↑",
 	JOY_BUTTON_START: "Menu", JOY_BUTTON_BACK: "View",
 }
 
@@ -45,8 +46,14 @@ func collect(event: InputEvent, captured := Input.mouse_mode == Input.MOUSE_MODE
 		pad = false
 	for action in BUTTONS:
 		if event.is_action_pressed(action) and not _held.has(action):
+			if action.begins_with("slot_"):
+				for other: StringName in _pressed.keys():
+					if other.begins_with("slot_"):
+						_pressed.erase(other)
 			_pressed[action] = true
-			_held[action] = true
+			# Scroll wheels can emit repeated press-only packets.
+			if not (event is InputEventMouseButton and action in [&"next", &"previous"]):
+				_held[action] = true
 		elif event.is_action_released(action) and _held.has(action):
 			_released[action] = true
 			_held.erase(action)

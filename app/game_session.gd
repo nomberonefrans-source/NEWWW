@@ -52,9 +52,9 @@ func setup(slot: Node3D, world_number: int, previously_opened := false) -> void:
 	room = ROOM.instantiate()
 	slot.add_child(room)
 	hero = HERO.instantiate()
+	hero.position = room.actors.to_local(room.spawn.global_position)
 	room.actors.add_child(hero)
 	hero.setup(rules)
-	hero.global_position = room.spawn.global_position
 	hero.reset_physics_interpolation()
 	query = QueryWorld.new(room)
 	field = CableField.new(rules, query)
@@ -105,8 +105,8 @@ func _spawn_runner() -> void:
 				break
 	elif tick >= spawn_at:
 		runner = RUNNER.instantiate()
+		runner.position = room.actors.to_local(port.global_position)
 		room.actors.add_child(runner)
-		runner.global_position = port.global_position
 		runner.setup(rules, tick, room.gate.global_position.z)
 		runner.reset_physics_interpolation()
 		runner.announced.connect(_windup)
@@ -137,7 +137,7 @@ func _resolve_weapon(plan: Dictionary) -> int:
 	return 0
 
 func _runner_contact(motion: PlayerMotor.Motion) -> int:
-	var trips := field.cross(Runner.LIFE_ID, runner.previous, runner.global_position,
+	var trips := field.cross(runner.id, runner.previous, runner.global_position,
 			rules.runner_height, rules.runner_radius)
 	if trips > 0:
 		runner.slow_until = tick + rules.slow_ticks

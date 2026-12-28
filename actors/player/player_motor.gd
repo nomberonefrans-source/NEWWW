@@ -19,6 +19,9 @@ class Motion:
 @onready var hand: Marker3D = $Yaw/Pitch/Camera/Hand
 
 var rules: Ruleset
+var hook: Grapple
+var conveyor := Vector3.ZERO
+var _external := Vector3.ZERO
 var stock: int
 var recharge_at := -1
 var protected_until := -1
@@ -64,6 +67,8 @@ func warp(feet: Vector3) -> bool:
 	if not _free_at(feet, rules.height, Layers.HERO_MOVE):
 		return false
 	global_position = feet
+	_external = Vector3.ZERO
+	conveyor = Vector3.ZERO
 	velocity = Vector3.ZERO
 	dash_left = 0
 	sliding = false
@@ -186,13 +191,16 @@ func _can_slam() -> bool:
 	var ray := PhysicsRayQueryParameters3D.create(origin, target, Layers.WORLD)
 	return get_world_3d().direct_space_state.intersect_ray(ray).is_empty()
 
+func impulse(change: Vector3) -> void:
+	_external += change
+
 func _walk(cmd: CommandFrame, wish: Vector3, dt: float, motion: Motion) -> void:
 	var tick := cmd.tick
 	var lateral := velocity.slide(Vector3.UP)
 	if grounded:
 		_wall_count = 0
 		_wall_normal = Vector3.ZERO
-		_ledge_until = tick + rules.coyote_ticks
+		_ledge_until = tick + rules.coyote_ticks + 1
 	if cmd.tapped(&"slide"):
 		if grounded and _upright >= rules.stand_ticks:
 			var course := lateral.normalized()
@@ -217,19 +225,35 @@ func _walk(cmd: CommandFrame, wish: Vector3, dt: float, motion: Motion) -> void:
 		var rate := rules.air_control
 		if grounded:
 			rate = rules.braking if wish.is_zero_approx() else rules.acceleration
-		lateral = lateral.move_toward(wish * rules.top_speed, rate * dt)
+		# Let a well-timed jump carry a slide or blast past normal run speed.
+		var speed := rules.top_speed
+		if not grounded and not wish.is_zero_approx():
+			speed = maxf(speed, lateral.dot(wish.normalized()))
+		lateral = lateral.move_toward(wish * speed, rate * dt)
 	lateral = lateral.limit_length(rules.speed_limit)
 	velocity.x = lateral.x
 	velocity.z = lateral.z
 	var was_grounded := grounded
-	motion.jumped = _try_jump(tick, wish)
+	motion.jumped = motion.jumped or _try_jump(tick, wish)
+	if not _external.is_zero_approx():
+		velocity += _external
+		var capped := velocity.slide(Vector3.UP).limit_length(rules.speed_limit)
+		velocity.x = capped.x
+		velocity.z = capped.z
+		if _external.y > 0:
+			slamming = false
+			_ledge_until = -1
+		_external = Vector3.ZERO
 	if slamming:
 		velocity.y = -rules.slam_speed
 	else:
 		# Integrate gravity in two half-steps. move_and_slide uses the midpoint
 		# velocity, preserving the specified launch speed and ballistic apex.
 		velocity.y -= rules.gravity * dt * 0.5
+	var drift := conveyor if was_grounded else Vector3.ZERO
+	velocity += drift
 	move_and_slide()
+	velocity -= drift
 	grounded = is_on_floor()
 	if not grounded and not slamming and not is_on_ceiling():
 		velocity.y -= rules.gravity * dt * 0.5
@@ -251,11 +275,24 @@ func step(cmd: CommandFrame, dt: float) -> Motion:
 		_jump_until = cmd.tick + rules.jump_buffer
 	if cmd.tapped(&"dash"):
 		motion.dashed = begin_dash(wish, cmd.tick)
+	if hook and hook.step(cmd, self, dt, cmd.tick < _jump_until):
+		motion.jumped = true
+		grounded = false
+		slamming = false
+		_ledge_until = -1
+		_jump_until = -1
 	if dash_left > 0:
 		var collision := move_and_collide(_dash_dir * rules.dash_step)
 		dash_left -= 1
 		if collision or dash_left == 0:
 			_end_dash(motion, collision != null)
+	elif hook and hook.moving:
+		sliding = false
+		slamming = false
+		_ledge_until = -1
+		set_profile(false)
+		move_and_slide()
+		grounded = is_on_floor()
 	else:
 		_walk(cmd, wish, dt, motion)
 	motion.finish = global_position

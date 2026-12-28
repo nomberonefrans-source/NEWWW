@@ -97,6 +97,7 @@ extends Resource
 @export var rivet_damage := 24
 @export var rivet_interval := 12
 @export var eye_multiplier := 2.0
+@export var eye_bonus := 1.25
 @export var mark_interval := 144
 @export var mark_life := 240
 @export var mark_range := 40.0
@@ -137,3 +138,145 @@ extends Resource
 @export var port_ticks := 39
 @export var wait_ticks := 24
 @export var spawn_distance := 7.0
+
+@export_group("Hook")
+@export var hook_distance := 24.0
+@export var hook_half_angle := 5.0
+@export var hook_speed := 25.0
+@export var hook_return_speed := 18.0
+@export var hook_stop := 1.8
+@export var hook_duration := 48
+@export var hook_cooldown := 39
+@export var hook_keep := 0.85
+@export var hook_launch := 7.0
+
+@export_group("W2 Bellows")
+@export var bellows_interval := 38
+@export var bellows_alt_interval := 108
+@export var pellet_damage := 9
+@export var pellet_angle := 5.0
+@export var pellet_full := 8.0
+@export var pellet_range := 20.0
+@export var shove_distance := 6.0
+@export var shove_angle := 35.0
+@export var shove_damage := 22
+@export var shove_speed := 14.0
+@export var shove_recoil := 8.0
+@export var shove_impact := 35
+@export var shove_min_speed := 9.0
+@export var shove_duration := 21
+@export var shove_credit := 180
+
+@export_group("W3 Lancet")
+@export var lancet_interval := 42
+@export var lancet_alt_interval := 120
+@export var spear_damage := 64
+@export var spear_speed := 65.0
+@export var spear_range := 52.0
+@export var spear_pin_depth := 3.0
+@export var pin_ticks := 66
+@export var anchor_life := 180
+@export var drill_damage := 36
+@export var drill_speed := 40.0
+@export var drill_ticks := 180
+
+@export_group("W4 Brine")
+@export var brine_interval := 28
+@export var brine_alt_interval := 90
+@export var glob_damage := 26
+@export var glob_speed := 24.0
+@export var glob_gravity := 12.0
+@export var pool_radius := 2.6
+@export var pool_life := 240
+@export var pool_limit := 3
+@export var wet_ticks := 60
+@export var pool_drop := 4.0
+@export var arc_range := 32.0
+@export var arc_reach := 7.0
+@export var arc_damage := PackedInt32Array([35, 30, 25])
+@export var electric_bonus := 16
+@export var dry_ticks := 30
+
+@export_group("W5 Choir")
+@export var choir_interval := 33
+@export var choir_alt_interval := 180
+@export var wave_speed := 36.0
+@export var wave_damage := 52
+@export var wave_width := 1.2
+@export var wave_range := 28.0
+@export var wave_pierce := 3
+@export var resonator_range := 18.0
+@export var resonator_life := 360
+@export var resonator_damage := 75
+@export var resonator_radius := 4.0
+@export var resonator_launch := 9.0
+@export var resonator_size := 1.0
+@export var silence_ticks := 48
+@export var unpin_damage := 40
+
+@export_group("W6 Breaker")
+@export var breaker_interval := 35
+@export var breaker_alt_interval := 72
+@export var disc_speed := 32.0
+@export var disc_damage := 48
+@export var disc_bounces := 2
+@export var disc_life := 120
+@export var disc_limit := 3
+@export var recall_speed := 50.0
+@export var recall_damage := 40
+@export var redirect_bonus := 20
+
+@export_group("Arena")
+@export var gunner_hp := 72
+@export var gunner_speed := 3.5
+@export var gunner_retreat := 11.0
+@export var gunner_far := 17.0
+@export var gunner_windup := 42
+@export var gunner_speed_shot := 18.0
+@export var gunner_damage := 10
+@export var gunner_interval := 156
+@export var gunner_gap := 8
+@export var gunner_open := 54
+@export var gull_hp := 54
+@export var gull_speed := 7.0
+@export var gull_distance := 10.0
+@export var gull_dive_speed := 21.0
+@export var gull_height := 5.0
+@export var gull_windup := 36
+@export var gull_damage := 16
+@export var gull_interval := 180
+@export var gull_recover := 60
+@export var shield_hp := 110
+@export var shield_speed := 4.0
+@export var shield_windup := 45
+@export var shield_damage := 22
+@export var shield_distance := 6.0
+@export var shield_charge := 15.0
+@export var shield_interval := 204
+@export var shield_angle := 130.0
+@export var shield_reduction := 0.8
+@export var threat_limit := 7
+@export var melee_slots := 2
+@export var ranged_slots := 2
+@export var port_spacing := 21
+@export var exit_station := 75
+
+@export_group("Advanced machines")
+@export var gauge_hp := 80
+@export var gauge_speed := 3.0
+@export var gauge_retreat := 16.0
+@export var gauge_reach := 24.0
+@export var gauge_windup := 63
+@export var gauge_lock := 18
+@export var gauge_damage := 25
+@export var gauge_interval := 192
+@export var roller_hp := 260
+@export var roller_speed := 4.0
+@export var roller_height := 2.6
+@export var roller_radius := 1.1
+@export var roller_reach := 14.0
+@export var roller_charge := 19.0
+@export var roller_windup := 54
+@export var roller_damage := 32
+@export var roller_interval := 270
+@export var roller_open := 108
