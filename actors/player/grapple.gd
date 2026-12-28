@@ -16,6 +16,7 @@ var moving := false
 var ready_at := 0
 var until := -1
 var _owner: Runner
+var _attached_to_machine := false
 var _candidate: Runner
 var _best_cos := 0.0
 var _best_dist := INF
@@ -54,6 +55,7 @@ func scan(origin: Vector3, forward: Vector3) -> void:
 
 func _attach(tick: int) -> void:
 	_owner = _candidate
+	_attached_to_machine = _owner != null
 	anchor = preview
 	towing = _owner != null and not _owner.heavy
 	until = tick + rules.hook_duration
@@ -71,6 +73,7 @@ func release(tick: int) -> void:
 	towing = false
 	moving = false
 	_owner = null
+	_attached_to_machine = false
 	ready_at = tick + rules.hook_cooldown
 	detached.emit()
 
@@ -89,13 +92,20 @@ func step(cmd: CommandFrame, hero: PlayerMotor, dt: float, jump_buffered: bool) 
 		if not cmd.down(&"hook") or not preview.is_finite():
 			return false
 		_attach(tick)
-	if _owner != null:
-		if not is_instance_valid(_owner) or _owner.hp <= 0:
+	if _attached_to_machine:
+		if not is_instance_valid(_owner) or _owner.hp <= 0 or not _owner.visible:
 			release(tick)
 			return false
 		anchor = _owner.centre()
 	var dist := anchor.distance_to(origin)
-	if not cmd.down(&"hook") or tick >= until or dist <= rules.hook_stop + 0.001 or dist > rules.hook_distance or not query.clear(origin, anchor):
+	if dist <= rules.hook_stop + 0.001:
+		# Hitting the stop removes only inward speed. Voluntary release keeps
+		# momentum, as does jumping along the tangent before reaching the stop.
+		if not towing and hero.velocity.dot(anchor - origin) > 0:
+			hero.velocity = hero.velocity.slide(origin.direction_to(anchor))
+		release(tick)
+		return false
+	if not cmd.down(&"hook") or tick >= until or dist > rules.hook_distance or not query.clear(origin, anchor):
 		release(tick)
 		return false
 	var direction := origin.direction_to(anchor)

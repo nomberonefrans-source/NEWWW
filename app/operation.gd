@@ -37,6 +37,8 @@ func _init(session: GameSession, data: Dictionary) -> void:
 		game.weapon.grant(-rules.swap_ticks, number)
 	if deck.free_mode:
 		game.weapon.equip(2, -rules.swap_ticks)
+	elif int(data.get("slot", 0)) in game.weapon.available:
+		game.weapon.equip(int(data.slot), -rules.swap_ticks)
 	if V.has_hook(deck.key):
 		hero.hook = Grapple.new(rules, game.query, deck.rings, game.enemies)
 		hero.hook.attached.connect(_hook)
@@ -52,13 +54,15 @@ func _init(session: GameSession, data: Dictionary) -> void:
 	if deck.trial:
 		game.cleared = true
 		_set_lane()
-	elif data.get("returned", false):
+	elif data.get("returned", "") in deck.markers:
 		game.cleared = true
 		director.completed = true
 		deck.open()
-		if deck.markers.has("R1"):
-			hero.global_position = deck.markers.R1 + Vector3(2, -deck.markers.R1.y, 0)
-			hero.reset_physics_interpolation()
+		game.suit.hp = clampi(int(data.hp), 1, rules.max_hp)
+		var back: Vector3 = V.decks[deck.key].return_at
+		hero.global_position = Deck.p(back.x, back.y, back.z)
+		last_safe = hero.global_position
+		hero.reset_physics_interpolation()
 	elif not deck.free_mode:
 		var health := int(data.get("hp", rules.max_hp))
 		game.suit.hp = rules.max_hp if deck.key == "L03C" else clampi(health, rules.exit_station, rules.max_hp)
@@ -73,6 +77,7 @@ func _port(point: Vector3) -> void:
 func _wave(number: int) -> void:
 	game.cue.emit(&"wave", hero.global_position)
 	if deck.free_mode:
+		game.shots.retire_hostile()
 		if game.meter.wounds == _start_wounds:
 			game.meter.note(&"CLEAN")
 		_start_wounds = game.meter.wounds
@@ -83,6 +88,7 @@ func _clear() -> void:
 	if game.cleared:
 		return
 	game.cleared = true
+	game.shots.retire_hostile()
 	if game.meter.wounds == _start_wounds:
 		game.meter.note(&"CLEAN")
 	game.cue.emit(&"room_clear", hero.global_position)
@@ -156,7 +162,7 @@ func _project(tick: int) -> void:
 		game.cue.emit(&"project", source)
 
 func _rain(tick: int) -> void:
-	if director.modifier != "RAIN":
+	if not director.armed or director.modifier != "RAIN":
 		_rain_at = -1
 		return
 	if tick >= _rain_at:
@@ -207,7 +213,8 @@ func _scan() -> String:
 func _interact(code: String) -> void:
 	var point: Vector3 = deck.markers[code]
 	if code.begins_with("R"):
-		game.travel.emit(code)
+		if deck.opened:
+			game.travel.emit(code)
 		return
 	used[code] = true
 	if code.begins_with("Z"):

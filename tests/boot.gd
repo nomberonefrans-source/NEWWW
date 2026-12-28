@@ -49,6 +49,7 @@ func _ready() -> void:
 	main = MAIN.instantiate()
 	main.boot_to_menu = false
 	main.options.path = "user://boot_test_empty.cfg"
+	main.profile.folder = "user://boot_test"
 	add_child(main)
 	await _frames(4)
 	var initial := get_tree().get_node_count()

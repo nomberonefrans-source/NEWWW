@@ -38,6 +38,13 @@ func spawn(kind: Shot.Kind, origin: Vector3, velocity: Vector3, tick: int,
 	shots.append(shot)
 	return shot
 
+func retire_hostile() -> void:
+	for index in range(shots.size() - 1, -1, -1):
+		var shot := shots[index]
+		if shot.channel.is_empty() and shot.kind in [Shot.Kind.RING, Shot.Kind.BLOCKED]:
+			shot.consumed = true
+			shots.remove_at(index)
+
 func release(batch: CableField.Batch, tick: int) -> void:
 	for token in batch.launches:
 		var origin: Vector3 = token.origin

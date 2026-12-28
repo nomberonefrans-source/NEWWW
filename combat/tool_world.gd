@@ -332,6 +332,9 @@ func _move(flight: Flight, tick: int, dt: float, aim: Vector3) -> void:
 		return
 	var hand := hero.hand.global_position
 	if flight.returning:
+		if flight.position.is_equal_approx(hand):
+			flight.spent = true
+			return
 		flight.velocity = flight.position.direction_to(hand) * rules.recall_speed
 	if flight.kind == Kind.GLOB:
 		flight.velocity.y -= rules.glob_gravity * dt * 0.5

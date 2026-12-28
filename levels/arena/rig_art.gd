@@ -44,6 +44,10 @@ func build(session: GameSession) -> void:
 	var light := A.new(exit)
 	light.box(Vector3(0, 0, 0.34), Vector3(4.02, 0.179, 0.081), A.TEAL, true)
 	light.finish()
+	# The endless arena reuses one bounded rack, even after hundreds of waves.
+	if deck.free_mode:
+		for i in range(Deck.V.list_limit):
+			warnings.append(_port())
 	sync()
 
 func _panel(pivot: Node3D, code: String) -> void:

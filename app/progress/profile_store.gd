@@ -58,7 +58,7 @@ func _valid(candidate: Dictionary) -> bool:
 				return false
 			if key == "brakes" and item not in ["R1", "R2", "R3"]:
 				return false
-			if key == "finds" and (not item.begins_with("Z") or not V.missions.has("L" + item.right(2))):
+			if key == "finds" and (item.length() != 3 or not item.begins_with("Z") or not V.missions.has("L" + item.right(2))):
 				return false
 	if V.chapter(candidate.checkpoint) not in candidate.unlocked or "L01" not in candidate.unlocked:
 		return false
@@ -71,6 +71,11 @@ func _valid(candidate: Dictionary) -> bool:
 	if not _number(run.get("hp", 100), 100) or not run.get("meter", {}) is Dictionary:
 		return false
 	if not run.get("assisted", false) is bool or run.get("mode", "WATCH") not in ["RAID", "WATCH", "STORM"]:
+		return false
+	var returned: Variant = run.get("returned", "")
+	if returned != "" and (not returned is String or returned != V.decks[candidate.checkpoint].get("trial", "")):
+		return false
+	if not _number(run.get("slot", 0), 6):
 		return false
 	var values: Dictionary = run.get("meter", {})
 	for key in ["elapsed", "wounds", "deaths", "kills", "points"]:
@@ -160,13 +165,17 @@ func checkpoint(id: String, snapshot: Dictionary) -> bool:
 		data.unlocked.append(chapter)
 	data.checkpoint = id
 	data.run = {"meter": snapshot.get("meter", {}).duplicate(true), "hp": snapshot.get("hp", 100),
-		"assisted": snapshot.get("assisted", false), "mode": snapshot.get("mode", "WATCH")}
+		"assisted": snapshot.get("assisted", false), "mode": snapshot.get("mode", "WATCH"),
+		"returned": snapshot.get("returned", ""), "slot": snapshot.get("slot", 0)}
 	if id == "L01B":
 		data.opened = true
 	return commit()
 
 func remember(id: String) -> bool:
 	var list: Array = data.brakes if id.begins_with("R") else data.finds
+	if not ((id.begins_with("R") and V.valid(id)) or (id.length() == 3 and id.begins_with("Z") and
+			V.missions.has("L" + id.right(2)))):
+		return false
 	if id in list:
 		return true
 	list.append(id)

@@ -24,7 +24,7 @@ var trial_origin := {}
 var _pending := false
 var _parent := Page.GAME
 var _return_page := Page.GAME
-var _planned := ""
+var _active := false
 var _death_counted := false
 var _replay := false
 var _remember_trial := false
@@ -51,6 +51,7 @@ func _start(id := "L01A", entry: Dictionary = {}, page := Page.GAME) -> void:
 		add_child(game)
 	generation += 1
 	_pending = false
+	_active = page == Page.GAME
 	_death_counted = false
 	checkpoint = entry.duplicate(true)
 	checkpoint["finds"] = profile.data.finds.duplicate()
@@ -140,10 +141,11 @@ func _story_state(include_progress: bool) -> Dictionary:
 	snapshot["wounds"] = game.meter.wounds
 	snapshot["deaths"] = game.meter.deaths
 	var hp: int = game.suit.hp if include_progress else int(checkpoint.get("hp", game.rules.max_hp))
-	return {"meter": snapshot, "hp": hp, "assisted": game.assisted, "mode": game.difficulty}
+	return {"meter": snapshot, "hp": hp, "assisted": game.assisted, "mode": game.difficulty,
+		"returned": checkpoint.get("returned", ""), "slot": game.weapon.slot}
 
 func _stash() -> void:
-	if game.finished or _replay or game.tick == 0:
+	if not _active or _pending or game.finished or _replay or game.tick == 0:
 		return
 	if game.stage == "FREE":
 		_free_result()
@@ -162,7 +164,10 @@ func _visit(id: String) -> void:
 	if _pending:
 		return
 	trial_origin = _story_state(true)
-	trial_origin["returned"] = true
+	trial_origin["returned"] = id
+	profile.heard(guide.history)
+	if not _replay:
+		profile.checkpoint(game.stage, trial_origin)
 	trial_origin["stage"] = game.stage
 	_remember_trial = true
 	_request(id)
@@ -214,19 +219,25 @@ func restart() -> void:
 	_request(game.stage, state)
 
 func _resume_story() -> void:
+	if _active and game.stage == "FREE":
+		_stash()
 	_replay = false
 	_remember_trial = false
 	_request(profile.data.checkpoint, profile.data.run)
 
 func _arena() -> void:
-	if sheet.page != Page.TITLE:
-		_stash()
+	_stash()
 	_replay = false
 	_remember_trial = false
 	_request("FREE", {"seed": V.free_seed})
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_CLOSE_REQUEST and is_node_ready():
+		_stash()
+
 func _home() -> void:
 	_stash()
+	_active = false
 	_remember_trial = false
 	_open(Page.TITLE)
 
@@ -237,8 +248,7 @@ func _go_map(id: String) -> void:
 		return
 	if V.trials(id) and id not in profile.data.brakes:
 		return
-	if sheet.page != Page.TITLE:
-		_stash()
+	_stash()
 	_remember_trial = false
 	_replay = true
 	_request(id)
@@ -305,8 +315,7 @@ func _menu(action: StringName) -> void:
 			options.save()
 			_settings()
 		&"EXIT":
-			if sheet.page != Page.TITLE:
-				_stash()
+			_stash()
 			get_tree().quit()
 
 func _input(event: InputEvent) -> void:
