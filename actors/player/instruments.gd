@@ -14,6 +14,9 @@ var piston: Node3D
 var reel: Node3D
 var spool: Node3D
 var ready_lamp: Node3D
+var models := {}
+var previous := 0
+var _switched := -100
 var _fired := -100
 var _dashed := -100
 
@@ -108,13 +111,33 @@ func kick(tick: int) -> void:
 func dash(tick: int) -> void:
 	_dashed = tick
 
-func sync(game: GameSession) -> void:
+func sync(game: GameSession, sway := true) -> void:
 	var t := game.tick
-	var recoil := clampf(1 - float(t - _fired) / 10, 0, 1)
+	var recoil := clampf(1 - float(t - _fired) / 10, 0, 1) if sway else 0.0
 	var boost := clampf(1 - float(t - _dashed) / 16, 0, 1)
 	var parry := clampf(1 - float(t - game.palm.started) / 16, 0, 1)
-	punch.visible = game.weapon.equipped
-	punch.position = Vector3(0.31, -0.267 - 0.086 * boost, -0.594 + 0.067 * recoil)
+	var slot := game.weapon.slot
+	if previous != slot:
+		_switched = t
+		previous = slot
+		_fired = -100
+		if slot > 1 and not models.has(slot):
+			var model := Implements.new()
+			model.build(rig, slot)
+			models[slot] = model
+	var draw := clampf(1.0 - float(t - _switched) / game.rules.swap_ticks, 0.0, 1.0)
+	var speed := game.hero.velocity.slide(Vector3.UP).length()
+	var stride := minf(speed / game.rules.top_speed, 1.0) if game.hero.grounded and sway else 0.0
+	var bob := Vector3(0.009 * sin(t * 0.16), 0.009 * cos(t * 0.32), 0) * stride
+	for id: int in models:
+		var model: Implements = models[id]
+		model.root.visible = id == slot
+		if id == slot:
+			model.root.position = Vector3(0.38, -0.302 - 0.086 * boost - 0.35 * draw, -0.661 + 0.099 * recoil) + bob
+			model.root.rotation = Vector3(0.025 + 0.174 * recoil - 0.22 * draw, 0.193, -0.046 - 0.31 * draw)
+			model.sync(t, recoil, t >= game.weapon.alt_ready_at)
+	punch.visible = slot == 1
+	punch.position = Vector3(0.31, -0.267 - 0.086 * boost - 0.35 * draw, -0.594 + 0.067 * recoil) + bob
 	punch.rotation = Vector3(0.029 + 0.155 * recoil, 0.16, -0.035)
 	piston.position.x = recoil * 0.093
 	ready_lamp.visible = t >= game.weapon.alt_ready_at

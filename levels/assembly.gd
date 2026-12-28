@@ -77,7 +77,7 @@ func sign_text(key: String, at: Vector3, size: float, color: Color, rot := Vecto
 	root.add_child(label)
 	return label
 
-func finish() -> void:
+func finish(cast := false) -> void:
 	for key: int in _batches:
 		var mesh: PrimitiveMesh
 		match key % 3:
@@ -113,7 +113,7 @@ func finish() -> void:
 			batch.set_instance_color(i, parts[i][1])
 		var instance := MultiMeshInstance3D.new()
 		instance.multimesh = batch
-		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast and key < 3 else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		root.add_child(instance)
 	_batches.clear()
 

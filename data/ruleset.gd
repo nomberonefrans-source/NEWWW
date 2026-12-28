@@ -318,3 +318,29 @@ extends Resource
 @export var ampoule_amount := 12
 @export var ampoule_range := 3.0
 @export var ampoule_life := 480
+
+@export_group("Difficulty")
+@export var raid_damage := 0.7
+@export var raid_warning := 1.25
+@export var raid_line_life := 210
+@export var storm_damage := 1.15
+@export var storm_interval := 0.88
+@export var assist_parry := 15
+var received := 1.0
+var invincible := false
+var auto_return := false
+
+func tune(mode: String) -> void:
+	if mode == "RAID":
+		received = raid_damage
+		ranged_slots = maxi(1, ranged_slots - 1)
+		line_life = raid_line_life
+		for key in ["runner_windup", "gunner_windup", "gull_windup", "shield_windup",
+				"gauge_windup", "roller_windup", "scale_gun_warn", "scale_drop_warn",
+				"scale_sweep_warn", "scale_gust_warn"]:
+			set(key, ceili(get(key) * raid_warning))
+	elif mode == "STORM":
+		received = storm_damage
+		for key in ["runner_interval", "gunner_interval", "gull_interval", "shield_interval",
+				"gauge_interval", "roller_interval", "scale_recover"]:
+			set(key, maxi(18, ceili(get(key) * storm_interval)))

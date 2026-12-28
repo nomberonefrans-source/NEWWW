@@ -19,7 +19,7 @@ func expire(tick: int) -> void:
 func damage(amount: int, tick: int, fall := false) -> int:
 	if hp <= 0 or (not fall and tick < immune_until):
 		return 0
-	var loss := mini(hp, amount)
+	var loss := mini(hp - int(rules.invincible), amount)
 	hp -= loss
 	if loss > 0:
 		var earned := floori(loss * rules.grey_fraction)

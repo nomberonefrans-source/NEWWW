@@ -196,7 +196,7 @@ msgid "JOURNAL"
 msgstr "Журнал"
 
 msgid "COMPLETED"
-msgstr "Зал пройден"
+msgstr "Глава пройдена"
 
 msgid "GAME_OVER"
 msgstr "Костюм повреждён"
@@ -229,7 +229,7 @@ msgid "RECAP_CAUGHT"
 msgstr "Поймано колец"
 
 msgid "RECAP_TRAINING"
-msgstr "Учебный зал завершён. Дальше по плану — залы B и C."
+msgstr "Учебные заряды действуют только на тормоз."
 
 msgid "RECAP_FALL"
 msgstr "Падение в шахту"
@@ -262,7 +262,7 @@ msgid "LOG_DASH"
 msgstr "Рывок"
 
 msgid "LOG_SHOOT"
-msgstr "Огонь / маяк"
+msgstr "Два режима огня"
 
 msgid "LOG_SNAP"
 msgstr "Срыв всех нитей"
@@ -271,7 +271,7 @@ msgid "LOG_PALM"
 msgstr "Удар / отбой"
 
 msgid "LOG_USE"
-msgstr "Ручной привод"
+msgstr "Взаимодействие"
 
 msgid "LOG_RESTART"
 msgstr "Зажать для повтора"
@@ -299,3 +299,663 @@ msgstr "СОРВИ КИЛЬ. УДЕРЖИ ГОРОД."
 
 msgid "DO_FLY"
 msgstr "Заряд летит к цели"
+
+msgid "DK_EXIT"
+msgstr "ПЕРЕХОД"
+
+msgid "FREE_SIGN"
+msgstr "СВОБОДНАЯ ВАХТА"
+
+msgid "VESTA_BACK"
+msgstr "В Е С Т А"
+
+msgid "SIGN_L01B"
+msgstr "СТОЙКИ"
+
+msgid "SIGN_L01C"
+msgstr "СЕМЬ РЯДОВ"
+
+msgid "SIGN_L02A"
+msgstr "ПРИЁМКА"
+
+msgid "SIGN_L02B"
+msgstr "ПРЕСС"
+
+msgid "SIGN_L02C"
+msgstr "СОРТИРОВКА"
+
+msgid "SIGN_L03A"
+msgstr "ДОПУСК"
+
+msgid "SIGN_L03B"
+msgstr "КАЛИБРОВКА"
+
+msgid "SIGN_L03C"
+msgstr "МАССА НЕТТО"
+
+msgid "SIGN_R1"
+msgstr "ПЕРЕХВАТ"
+
+msgid "L01"
+msgstr "На борту никого"
+
+msgid "L02"
+msgstr "Разинь пасть"
+
+msgid "L03"
+msgstr "Тара"
+
+msgid "FREE"
+msgstr "Свободный бой"
+
+msgid "R1"
+msgstr "Перехват"
+
+msgid "IVA_LIGHT"
+msgstr "ИВА   •   На балконе горит диспетчерское окно. Проверю журнал."
+
+msgid "TIM_SPOONS"
+msgstr "ТИМ   •   Труба сорок два? Скажите наверх, у нас ложки кончаются."
+
+msgid "IVA_SPOONS"
+msgstr "ИВА   •   Зачем вам столько ложек?"
+
+msgid "IVA_CART"
+msgstr "ИВА   •   Три удара изнутри вагона. Здесь кто-нибудь есть?"
+
+msgid "IVA_MANIFEST"
+msgstr "ИВА   •   Пусто. Одни ложки и ведомость на сотни человек."
+
+msgid "ADA_SORT"
+msgstr "АДА   •   Не стой под прессом. За щитом у них маховик."
+
+msgid "BRAM_SCRAP"
+msgstr "БРАМ   •   Груз подпадает под категорию лома."
+
+msgid "TIM_STARS"
+msgstr "ТИМ   •   Вы только не стреляйте в стену со звёздочками. За ней спят."
+
+msgid "IVA_BADGE"
+msgstr "ИВА   •   Мой старый жетон. Кто оставил его в считывателе?"
+
+msgid "ADA_CONFIRM"
+msgstr "АДА   •   Подтверди ноль и возвращайся."
+
+msgid "BRAM_PIN"
+msgstr "БРАМ   •   Весы заблокированы. Освободите оба штифта."
+
+msgid "BRAM_TARE"
+msgstr "БРАМ   •   Ноль пассажиров. Одна единица персонала. Идёт поверка."
+
+msgid "BRAM_OVER"
+msgstr "БРАМ   •   Перевес. Уточните содержимое."
+
+msgid "TIM_NAMES"
+msgstr "ТИМ   •   Записывайте поимённо."
+
+msgid "IVA_CUTTER"
+msgstr "ИВА   •   Ада, я им только что открыла резак."
+
+msgid "Z01"
+msgstr "Лампы аварийного света списаны четыре года назад. В окна светят люди."
+
+msgid "Z02"
+msgstr "Ложки выдавать по две. Одну для еды. Про другую вопросов не задавать."
+
+msgid "Z03"
+msgstr "Калибровка на пустой чаше даёт плюс двадцать семь тонн. Мастер сказал привыкнуть."
+
+msgid "EYE_OPEN"
+msgstr "Глаз открыт. Бей в центр шкалы."
+
+msgid "PHASE_CHANGE"
+msgstr "Весовщик меняет режим"
+
+msgid "SIGNAL_OK"
+msgstr "Контакт замкнут"
+
+msgid "GOT_AMPOULE"
+msgstr "Ампула подобрана"
+
+msgid "READY_W2"
+msgstr "Мехи получены. Второй режим отбрасывает врагов."
+
+msgid "FILED"
+msgstr "Запись в журнале"
+
+msgid "TRIAL_CLEAR"
+msgstr "Стопор левого борта включён"
+
+msgid "GOAL_FREE"
+msgstr "Свободный бой"
+
+msgid "NEXT_EARLY"
+msgstr "Вызвать волну раньше"
+
+msgid "FREE_HOOK"
+msgstr "Удерживай для тяги к кольцу или притяни врага"
+
+msgid "USE_BADGE"
+msgstr "Вставить жетон"
+
+msgid "USE_PIPE"
+msgstr "Ответить по трубе № 42"
+
+msgid "USE_LOG"
+msgstr "Забрать запись"
+
+msgid "USE_W2"
+msgstr "Вырвать мехи из зажима"
+
+msgid "USE_R1"
+msgstr "Войти в испытание «Перехват»"
+
+msgid "USE_PIN"
+msgstr "Освободить штифт"
+
+msgid "GOAL_LINK"
+msgstr "Связь установлена"
+
+msgid "GOAL_W2"
+msgstr "Забери мехи"
+
+msgid "GOAL_BADGE"
+msgstr "Считыватель жетона"
+
+msgid "APPROACH"
+msgstr "Подойди и наведи прицел"
+
+msgid "TIP_SHIELD"
+msgstr "Ударь в маховик за щитом или сорви нить за спиной"
+
+msgid "TIP_RING"
+msgstr "Рывок поперёк залпа ловит кольца"
+
+msgid "TIP_CUP"
+msgstr "Бей по одной чаше, чтобы открыть глаз"
+
+msgid "TIP_BRIDGE"
+msgstr "Мост уходит вниз. На боковые настилы!"
+
+msgid "GOAL_BOSS"
+msgstr "Весовщик"
+
+msgid "GOAL_COMBAT"
+msgstr "Уничтожь машины"
+
+msgid "GOAL_PIPE"
+msgstr "Подойди к трубе № 42"
+
+msgid "GOAL_PIN"
+msgstr "Освободи оба штифта"
+
+msgid "SIDE_DASH"
+msgstr "Рывок поперёк залпа"
+
+msgid "WEAPON_1"
+msgstr "Клепальник"
+
+msgid "WEAPON_2"
+msgstr "Мехи"
+
+msgid "WEAPON_3"
+msgstr "Костыль"
+
+msgid "WEAPON_4"
+msgstr "Рассольник"
+
+msgid "WEAPON_5"
+msgstr "Молот"
+
+msgid "WEAPON_6"
+msgstr "Ломовая пила"
+
+msgid "ALT_1"
+msgstr "Маяк"
+
+msgid "ALT_2"
+msgstr "Вытолкнуть"
+
+msgid "ALT_3"
+msgstr "Бур"
+
+msgid "ALT_4"
+msgstr "Разряд"
+
+msgid "ALT_5"
+msgstr "Резонатор"
+
+msgid "ALT_6"
+msgstr "Отзыв"
+
+msgid "STYLE_KILL"
+msgstr "Разборка"
+
+msgid "STYLE_HEAVY"
+msgstr "Тяжеловес"
+
+msgid "STYLE_BOSS"
+msgstr "Смена закрыта"
+
+msgid "STYLE_RETURN"
+msgstr "Обратный адрес"
+
+msgid "STYLE_CATCH"
+msgstr "Шлюз"
+
+msgid "STYLE_CROSS"
+msgstr "На излом"
+
+msgid "STYLE_CRUSH"
+msgstr "Бортовой"
+
+msgid "STYLE_AERIAL"
+msgstr "Летучая смена"
+
+msgid "STYLE_PARRY"
+msgstr "Свободная рука"
+
+msgid "STYLE_NET"
+msgstr "В одну сеть"
+
+msgid "STYLE_CLEAN"
+msgstr "Сухая палуба"
+
+msgid "WAVES"
+msgstr "Волна"
+
+msgid "RANGE"
+msgstr "м"
+
+msgid "MACHINES"
+msgstr "машин"
+
+msgid "BREAK"
+msgstr "Передышка"
+
+msgid "RAIN"
+msgstr "Ливень"
+
+msgid "INERTIA"
+msgstr "Инерция"
+
+msgid "COPPER"
+msgstr "Медь"
+
+msgid "SAFE_HP"
+msgstr "Станция восстановила костюм"
+
+msgid "BOSS_NAME"
+msgstr "В Е С О В Щ И К"
+
+msgid "TARE_WARN"
+msgstr "Тара"
+
+msgid "WIND_WARN"
+msgstr "Перевес"
+
+msgid "GUN_WARN"
+msgstr "Мелочь"
+
+msgid "DROP_WARN"
+msgstr "Гиря"
+
+msgid "VULNERABLE"
+msgstr "Открыт глаз"
+
+msgid "TACTICAL"
+msgstr "Смена оружия"
+
+msgid "BATTLE"
+msgstr "Бой"
+
+msgid "LVL"
+msgstr "Палуба"
+
+msgid "TITLE_KICKER"
+msgstr "ВЕСТА    /    АВАРИЙНАЯ СМЕНА"
+
+msgid "BUILD_TAG"
+msgstr "НИЖНИЕ ПАЛУБЫ      •      АКТ I       /       МАССА ПАССАЖИРА"
+
+msgid "TAG_PORT"
+msgstr "ВЕСТА   /   УЧЁТ"
+
+msgid "TAG_TITLE"
+msgstr "ПОРТ   •   ДОМ НОЛЬ"
+
+msgid "START"
+msgstr "Начать смену"
+
+msgid "ARENA"
+msgstr "Свободный бой   /   6 стволов"
+
+msgid "MAP"
+msgstr "Карта палуб"
+
+msgid "PROFILES"
+msgstr "Профили"
+
+msgid "OPTIONS"
+msgstr "Настройки"
+
+msgid "AUDIO"
+msgstr "Громкость"
+
+msgid "ASSISTS"
+msgstr "Помощники"
+
+msgid "VIDEO"
+msgstr "Изображение"
+
+msgid "CREDITS"
+msgstr "Титры"
+
+msgid "HOME"
+msgstr "Главное меню"
+
+msgid "DEFAULTS"
+msgstr "Вернуть настройки"
+
+msgid "SAVE_RETRY"
+msgstr "Повторить запись"
+
+msgid "STORY"
+msgstr "К сюжету"
+
+msgid "BACK_STORY"
+msgstr "Продолжить сюжет"
+
+msgid "TRIAL_BACK"
+msgstr "Вернуться из испытания"
+
+msgid "NEXT_MISSION"
+msgstr "Следующая глава"
+
+msgid "REPLAY"
+msgstr "Повторить главу"
+
+msgid "LOG_PREV"
+msgstr "Назад  ‹"
+
+msgid "LOG_NEXT"
+msgstr "Дальше  ›"
+
+msgid "CHECKPOINT"
+msgstr "Точка возврата"
+
+msgid "PROFILE_ADVICE"
+msgstr "У каждой смены свои записи. Для новой смены выбери свободную ячейку."
+
+msgid "EMPTY_PROFILE"
+msgstr "Свободно"
+
+msgid "DAMAGED_PROFILE"
+msgstr "Нужна проверка"
+
+msgid "PROFILE_BACKUP"
+msgstr "Восстановлена резервная копия профиля."
+
+msgid "PROFILE_IO"
+msgstr "Нет записи на диск. Повтори сохранение в меню паузы."
+
+msgid "PROFILE_INVALID"
+msgstr "Обе копии повреждены. Выбери другую ячейку для сохранения."
+
+msgid "PROFILE_NEWER"
+msgstr "Этот профиль создан в новой версии. Запись отключена."
+
+msgid "SETTINGS_IO"
+msgstr "Настройки действуют до выхода. Записать их на диск не удалось."
+
+msgid "MAP_HINT"
+msgstr "Повтор с карты сохраняет находки и рекорды. Текущая смена остаётся на своей точке."
+
+msgid "LOCKED"
+msgstr "Закрыто"
+
+msgid "FILE_COUNT"
+msgstr "Запись"
+
+msgid "FILE_MISSING"
+msgstr "Ещё не найдено"
+
+msgid "WITH_HELP"
+msgstr "С помощью"
+
+msgid "SCORE"
+msgstr "Очки"
+
+msgid "TIME"
+msgstr "Время"
+
+msgid "HURT"
+msgstr "Ранения"
+
+msgid "DEATHS"
+msgstr "Гибели"
+
+msgid "K_L01"
+msgstr "Поймать три боевых кольца одной нитью"
+
+msgid "K_L02"
+msgstr "Добить машину ударом о стену"
+
+msgid "K_L03"
+msgstr "Открыть глаз Весовщика отбоем"
+
+msgid "ARCHIVE"
+msgstr "Архив"
+
+msgid "CLEARED_COUNT"
+msgstr "Волн пройдено"
+
+msgid "RAID"
+msgstr "Рейд"
+
+msgid "WATCH"
+msgstr "Вахта"
+
+msgid "STORM"
+msgstr "Шторм"
+
+msgid "OPT_ON"
+msgstr "Вкл."
+
+msgid "OPT_OFF"
+msgstr "Выкл."
+
+msgid "OPT_UNLIMITED"
+msgstr "Без лимита"
+
+msgid "OPT_MODE"
+msgstr "Новая глава"
+
+msgid "OPT_MOUSE_X"
+msgstr "Мышь по горизонтали"
+
+msgid "OPT_MOUSE_Y"
+msgstr "Мышь по вертикали"
+
+msgid "OPT_INVERT_X"
+msgstr "Инверсия X"
+
+msgid "OPT_INVERT_Y"
+msgstr "Инверсия Y"
+
+msgid "OPT_RAPID"
+msgstr "Повтор без удержания"
+
+msgid "OPT_SPEED"
+msgstr "Скорость игры"
+
+msgid "OPT_PARRY_PLUS"
+msgstr "Длинный отбой"
+
+msgid "OPT_IMMORTAL"
+msgstr "Бессмертие"
+
+msgid "OPT_AUTO_F"
+msgstr "Автосрыв с зарядом"
+
+msgid "OPT_FOV"
+msgstr "Угол обзора"
+
+msgid "OPT_VSYNC"
+msgstr "Вертикальная синхронизация"
+
+msgid "OPT_FPS_CAP"
+msgstr "Лимит FPS"
+
+msgid "OPT_STATS"
+msgstr "Счётчик FPS"
+
+msgid "OPT_SHADOWS"
+msgstr "Тени на верфи"
+
+msgid "OPT_UI_SCALE"
+msgstr "Размер интерфейса"
+
+msgid "OPT_SWAY"
+msgstr "Движение оружия"
+
+msgid "OPT_FLASH"
+msgstr "Вспышка при ранении"
+
+msgid "OPT_SUBS"
+msgstr "Субтитры"
+
+msgid "OPT_SUB_BG"
+msgstr "Фон субтитров"
+
+msgid "OPT_Master"
+msgstr "Общая"
+
+msgid "OPT_Music"
+msgstr "Музыка"
+
+msgid "OPT_Weapon"
+msgstr "Оружие"
+
+msgid "OPT_Threat"
+msgstr "Сигналы атак"
+
+msgid "OPT_Machinery"
+msgstr "Механизмы"
+
+msgid "OPT_Voice"
+msgstr "Голоса"
+
+msgid "OPT_Ambience"
+msgstr "Окружение"
+
+msgid "OPT_UI"
+msgstr "Интерфейс"
+
+msgid "TIP_OPTIONS"
+msgstr "Сложность действует с новой главы. Нажми на параметр, чтобы изменить его."
+
+msgid "TIP_VIDEO"
+msgstr "Частота экрана меняет отрисовку. Физика работает на 60 тактах в секунду."
+
+msgid "TIP_AUDIO"
+msgstr "Каждая шина регулируется отдельно. Ноль выключает канал."
+
+msgid "TIP_ASSISTS"
+msgstr "С помощью доступны все главы и находки. Рекорды учитываются отдельно."
+
+msgid "LOG_HOOK"
+msgstr "Крюк, удерживать"
+
+msgid "LOG_SLOT"
+msgstr "Смена оружия"
+
+msgid "BLITZ_0"
+msgstr "Крюк тянет тебя к кольцу или тяжёлой машине. Лёгкие цели летят к тебе. Прыжок даёт выброс."
+
+msgid "BLITZ_1"
+msgstr "Проведи две нити крестом и сорви их над врагами. Прямое попадание возвращает серое здоровье."
+
+msgid "BLITZ_2"
+msgstr "Полое кольцо можно поймать, жёлтая скоба означает отбой. От сплошного креста уходи рывком."
+
+msgid "DESC_1"
+msgstr "Огонь по глазам. Маяк на поверхности или цели направляет следующий залп."
+
+msgid "DESC_2"
+msgstr "Восемь дробин. Толчок сбивает врага с ног и отбрасывает тебя назад."
+
+msgid "DESC_3"
+msgstr "Гарпун прижимает к стене. Бур лишает щит защиты на три секунды."
+
+msgid "DESC_4"
+msgstr "Капсула создаёт лужу. Разряд бьёт до трёх мокрых целей по цепи."
+
+msgid "DESC_5"
+msgstr "Волна пробивает троих. Резонатор взрывается от волны и подбрасывает тебя."
+
+msgid "DESC_6"
+msgstr "Диск отскакивает дважды. Отзыв ведёт диски к руке через врагов."
+
+msgid "CREDIT_0"
+msgstr "KEELBREAK     /     Масса пассажира"
+
+msgid "CREDIT_1"
+msgstr "Мир, сценарий и игровая система — автор проекта KEELBREAK."
+
+msgid "CREDIT_2"
+msgstr "Реализация и оригинальные модели — проект NEWWW с Codex."
+
+msgid "CREDIT_3"
+msgstr "Музыка — Floodgate, создана для игры с помощью OpenAI Sound."
+
+msgid "CREDIT_4"
+msgstr "Godot 4.6.3   •   Russo One и IBM Plex Sans   •   Лицензии в папке third_party."
+
+msgid "CAUSE_0"
+msgstr "Падение в шахту"
+
+msgid "CAUSE_1"
+msgstr "Бегунок   /   ножницы"
+
+msgid "CAUSE_2"
+msgstr "Сигнальщик   /   залп"
+
+msgid "CAUSE_3"
+msgstr "Чайка   /   пикирование"
+
+msgid "CAUSE_4"
+msgstr "Шторка   /   таран"
+
+msgid "CAUSE_5"
+msgstr "Манометр   /   луч"
+
+msgid "CAUSE_6"
+msgstr "Каток   /   валы"
+
+msgid "CAUSE_7"
+msgstr "Весовщик   /   поверка"
+
+msgid "TIP_0"
+msgstr "Проверь ближайший настил. Зелёные стрелки указывают на безопасный путь."
+
+msgid "TIP_1"
+msgstr "Уходи в сторону, когда сходятся скобы. В момент удара сработает отбой."
+
+msgid "TIP_2"
+msgstr "Рывок поперёк залпа оставит нить. Верни пойманные кольца в линзу."
+
+msgid "TIP_3"
+msgstr "Сбей пикирование крюком или встреть Чайку отбоем перед посадкой."
+
+msgid "TIP_4"
+msgstr "Сделай рывок за спину и бей в маховик. Лобовая броня гасит 80% урона."
+
+msgid "TIP_5"
+msgstr "Манометр фиксирует луч за 0,3 секунды до выстрела. После щелчка смени направление."
+
+msgid "TIP_6"
+msgstr "Заведи Каток в колонну. При ударе открывается кабина."
+
+msgid "TIP_7"
+msgstr "Подряд попади в одну чашу. Стреляй в открытый глаз и следи за тенью гири."

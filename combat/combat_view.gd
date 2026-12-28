@@ -8,13 +8,16 @@ var instances := {}
 var lines := {}
 var sparks: Array[Dictionary] = []
 var beacon: Node3D
-var blades: Array[Node3D] = []
-var brackets: Node3D
-var eye_cover: Node3D
+var machines := {}
+var ordnance: ToolArt
 
 func build(session: GameSession) -> void:
 	game = session
-	fx = game.room.fx
+	fx = game.fx
+	ordnance = ToolArt.new()
+	ordnance.build(game)
+	game.machine_created.connect(_create_machine)
+	game.tools.trace.connect(_trace)
 	game.field.cable_created.connect(_create)
 	game.field.cable_removed.connect(_remove)
 	game.field.charge_changed.connect(_charge)
@@ -96,6 +99,8 @@ func _flash(at: Vector3, tint: Color) -> void:
 	_effect(spark, 10, true)
 
 func _fire(point: Vector3, normal: Vector3) -> void:
+	if game.weapon.slot != 1:
+		return
 	var trace := A.pivot(fx, "Tracer")
 	var b := A.new(trace)
 	b.rod(game.hero.hand.global_position, point, 0.008, A.WARM, true)
@@ -116,45 +121,42 @@ func _on_cue(event: StringName, point: Vector3) -> void:
 	match event:
 		&"impact", &"lock", &"brake": _flash(point, A.TEAL)
 		&"hit", &"clear": _flash(point, A.GOLD)
-		&"runner": _runner()
+		&"wreck": _shatter(point)
+		&"launch", &"phase", &"supply", &"redirect": _flash(point, A.TEAL)
+		&"resonate", &"splash", &"slam", &"weight", &"blast": ordnance.ripple(point, event)
 
-func _runner() -> void:
-	var shell := game.runner.facing
-	var b := A.new(shell)
-	b.cylinder(Vector3(0, 0.025, 0), 0.68, 0.015, A.INK)
-	b.box(Vector3(0, 0.13, 0), Vector3(0.47, 0.21, 1.46), A.DARK)
-	b.box(Vector3(0, 0.23, -0.74), Vector3(0.46, 0.13, 0.45), A.RED, false, Vector3(0.51, 0, 0))
-	b.box(Vector3(0, 0.22, 0.1), Vector3(0.53, 0.108, 1.22), A.COPPER)
-	b.rod(Vector3(0, 0.2, 0.34), Vector3(0, 0.92, -0.07), 0.185, A.STEEL_2)
-	b.cylinder(Vector3(0, 0.89, 0), 0.44, 0.53, A.DARK)
-	b.cylinder(Vector3(0, 1.25, 0), 0.49, 0.47, A.RED)
-	b.cylinder(Vector3(0, 1.47, 0), 0.42, 0.13, A.STEEL)
-	b.cylinder(Vector3(0, 1.22, -0.39), 0.273, 0.21, A.DARK, Vector3.FORWARD)
-	b.cylinder(Vector3(0, 1.22, -0.52), 0.173, 0.09, A.GOLD, Vector3.FORWARD, true)
-	b.cylinder(Vector3(0, 1.22, -0.58), 0.067, 0.04, A.DARK, Vector3.FORWARD)
-	for side: int in [-1, 1]:
-		b.box(Vector3(side * 0.31, 0.75, -0.24), Vector3(0.16, 0.39, 0.22), A.RED)
-		b.cylinder(Vector3(side * 0.47, 1.15, 0.03), 0.19, 0.26, A.INK, Vector3.RIGHT)
-		var pivot := A.pivot(shell, "Scissors", Vector3(side * 0.19, 1.23, -0.39))
-		blades.append(pivot)
-		var blade := A.new(pivot)
-		blade.box(Vector3(0, 0.47, 0), Vector3(0.187, 1.04, 0.15), A.RED)
-		blade.box(Vector3(-0.087 * side, 0.53, -0.071), Vector3(0.066, 0.9, 0.075), A.BONE)
-		blade.cylinder(Vector3(0, 0.087, -0.095), 0.086, 0.08, A.DARK, Vector3.FORWARD)
-		blade.finish()
+func _create_machine(machine: Runner) -> void:
+	var rig := MachineArt.new()
+	rig.build(machine)
+	machines[machine.id] = rig
+
+func _trace(from: Vector3, to: Vector3, kind: StringName) -> void:
+	var node := A.pivot(fx, "Flight")
+	var b := A.new(node)
+	match kind:
+		&"PELLET": b.rod(from, to, 0.009, A.GOLD, true)
+		&"BEAM": b.rod(from, to, 0.071, A.RED, true)
+		&"ARC":
+			var previous := from
+			for i in range(1, 8):
+				var at := from.lerp(to, i / 7.0)
+				if i < 7:
+					at += Vector3(sin(i * 4.3), cos(i * 1.7), 0.02) * 0.184
+				b.rod(previous, at, 0.046, A.TEAL, true)
+				previous = at
 	b.finish()
-	eye_cover = A.pivot(shell, "Lid", Vector3(0, 1.22, -0.59))
-	var cover := A.new(eye_cover)
-	cover.box(Vector3(0, 0.101, 0), Vector3(0.4, 0.116, 0.082), A.INK)
-	cover.box(Vector3(0, -0.101, 0), Vector3(0.4, 0.116, 0.082), A.INK)
-	cover.finish()
-	brackets = A.pivot(shell, "Parry", Vector3(0, 1.28, -0.84))
-	var caution := A.new(brackets)
-	for side: int in [-1, 1]:
-		caution.box(Vector3(side * 0.79, 0, 0), Vector3(0.071, 0.87, 0.08), A.GOLD, true)
-		for y in [-0.41, 0.41]:
-			caution.box(Vector3(side * 0.666, y, 0), Vector3(0.27, 0.074, 0.08), A.GOLD, true)
-	caution.finish()
+	_effect(node, 3 if kind == &"PELLET" else 9, false)
+
+func _shatter(at: Vector3) -> void:
+	var node := A.pivot(fx, "Scrap", at)
+	var b := A.new(node)
+	for i in range(19):
+		var v := Vector3.FORWARD.rotated(Vector3.RIGHT, i * 0.63).rotated(Vector3.UP, i * 0.88)
+		var tint := A.RED if i % 3 == 0 else A.COPPER
+		b.box(v * 0.73, Vector3(0.12, 0.17, 0.21), tint, i % 3 == 0, v * 2.0)
+		b.rod(v * 0.33, v * 0.66, 0.02, A.WARM, true)
+	b.finish()
+	_effect(node, 17, true)
 
 func sync() -> void:
 	var live := {}
@@ -181,14 +183,11 @@ func sync() -> void:
 			sparks.remove_at(i)
 		elif effect.expand:
 			effect.node.scale = Vector3.ONE * (0.32 + 1.17 * age)
-	if game.runner and not game.cleared:
-		var runner := game.runner
-		var warning := runner.state == Runner.State.WINDUP
-		var spread := 0.24
-		if warning:
-			spread += 0.76 * (1.0 - float(runner.until - game.tick) / game.rules.runner_windup)
-		blades[0].rotation.z = -spread
-		blades[1].rotation.z = spread
-		brackets.visible = warning or runner.attacking
-		brackets.scale.x = clampf(1.38 - spread * 0.7, 0.65, 1.25)
-		eye_cover.visible = runner.state != Runner.State.SKID
+	for id in machines.keys():
+		var rig: MachineArt = machines[id]
+		if not is_instance_valid(rig.machine) or not rig.machine.hp:
+			rig.dispose()
+			machines.erase(id)
+		else:
+			rig.sync(game.tick)
+	ordnance.sync()

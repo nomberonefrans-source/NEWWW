@@ -14,6 +14,7 @@ var consumed := false
 ## Empty for live fire. A training token keeps its channel even after a deflection.
 var channel: StringName
 var damage: int
+var owner_kind := 0
 
 func _init(number: int, type: Kind, source: Vector3, speed: Vector3,
 		tick: int, config: Ruleset, training: StringName, power: int) -> void:

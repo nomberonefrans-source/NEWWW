@@ -59,6 +59,11 @@ var returns := 0
 var score: int:
 	get: return meter.points
 var _deflect_reward := false
+var difficulty := "WATCH"
+var assisted := false
+var speed_percent := 100
+var _step_budget := 0
+var cause := 0
 var _incoming := 0
 var _heal := 0
 
@@ -69,6 +74,9 @@ func setup(slot: Node3D, world_number: int, previously_opened := false,
 	stage = id
 	assert(V.valid(id))
 	rules = WATCH.duplicate(true)
+	difficulty = data.get("mode", "WATCH")
+	assisted = data.get("assisted", false)
+	rules.tune(difficulty)
 	input = InputRouter.new(rules)
 	meter.restore(data.get("meter", {}))
 	level = ROOM.instantiate() if id == "L01A" else DECK.instantiate()
@@ -111,7 +119,12 @@ func setup(slot: Node3D, world_number: int, previously_opened := false,
 
 func _physics_process(dt: float) -> void:
 	if auto_step and not finished and suit and suit.hp > 0:
-		step(input.consume(tick), dt)
+		# Accessibility slowdown skips complete physics callbacks. Changing delta would
+		# desync dash increments, cooldowns and CharacterBody3D movement.
+		_step_budget += speed_percent
+		if _step_budget >= 100:
+			_step_budget -= 100
+			step(input.consume(tick), dt)
 
 func _open_brake(manual: bool) -> void:
 	room.open_door(room.gate)
@@ -155,8 +168,9 @@ func _kill(enemy: Runner, _method: StringName) -> void:
 func _effect(event: StringName, point: Vector3) -> void:
 	cue.emit(event, point)
 
-func _ring(start: Vector3, speed: Vector3, damage: int) -> void:
-	shots.spawn(Shot.Kind.RING, start, speed, tick, &"", damage)
+func _ring(start: Vector3, speed: Vector3, damage: int, kind: int) -> void:
+	var shot := shots.spawn(Shot.Kind.RING, start, speed, tick, &"", damage)
+	shot.owner_kind = kind
 	cue.emit(&"project", start)
 
 func _pulse(origin: Vector3, goal: Vector3) -> void:
@@ -168,7 +182,7 @@ func _warn(enemy: Runner) -> void:
 
 func register(enemy: Runner) -> void:
 	enemy.announced.connect(_warn.bind(enemy))
-	enemy.ring.connect(_ring)
+	enemy.ring.connect(_ring.bind(enemy.kind))
 	enemy.pulse.connect(_pulse)
 	machine_created.emit(enemy)
 	cue.emit(&"runner", enemy.global_position)
@@ -211,6 +225,7 @@ func _mechanism(zone: Object) -> void:
 		_reject()
 
 func _lost_footing() -> void:
+	cause = 0
 	suit.damage(rules.fall_damage, tick, true)
 	if suit.hp == 0:
 		return
@@ -246,13 +261,18 @@ func _update_mission(cmd: CommandFrame, motion: PlayerMotor.Motion) -> void:
 	if cleared and hero.global_position.z < -RoomA.DEPTH - 0.8:
 		finish()
 
+func _attack(amount: int, kind: int) -> void:
+	if amount > _incoming:
+		_incoming = amount
+		cause = kind
+
 func _impact(impact: Dictionary) -> void:
 	var shot: Shot = impact.shot
 	var collider: Object = impact.collider
 	if room and collider == room.brake:
 		receiver.accept(shot)
 	elif collider == hero:
-		_incoming = maxi(_incoming, shot.damage)
+		_attack(shot.damage, shot.owner_kind)
 	elif collider and collider is Area3D:
 		if arena and collider in arena.targets:
 			operation.accept(shot, collider)
@@ -302,9 +322,9 @@ func _contact(enemy: Runner, motion: PlayerMotor.Motion) -> void:
 			enemy.lift = rules.slam_lift
 		hits.hit(enemy, rules.slam_damage, &"SLAM")
 	if enemy.pending_hit:
-		_incoming = maxi(_incoming, enemy.power)
+		_attack(enemy.power, enemy.kind)
 		enemy.pending_hit = false
-	_incoming = maxi(_incoming, enemy.impact_amount)
+	_attack(enemy.impact_amount, enemy.kind)
 	enemy.impact_amount = 0
 	if enemy.slammed_wall:
 		hits.hit(enemy, rules.shove_impact, &"CRUSH")
@@ -313,7 +333,12 @@ func _contact(enemy: Runner, motion: PlayerMotor.Motion) -> void:
 		hits.hit(enemy, enemy.hp, &"CRUSH" if tick < enemy.credited_until else &"FALL")
 
 func _snap(cmd: CommandFrame) -> void:
-	var batch := field.snap(cmd.tapped(&"snap"), target, tick, weapon.beacon(tick))
+	var pressed := cmd.tapped(&"snap")
+	if rules.auto_return:
+		for line in field.active:
+			if tick == line.expires - 1 and &"" in line.charges:
+				pressed = true
+	var batch := field.snap(pressed, target, tick, weapon.beacon(tick))
 	if not batch:
 		return
 	weapon.clear_mark()
@@ -428,7 +453,7 @@ func step(cmd: CommandFrame, dt: float) -> void:
 	tools.fire(plan)
 	# 7–9. Health first. Recovery never revives. Only a survivor can advance the mission.
 	if _incoming > 0 and tick >= hero.protected_until:
-		suit.damage(_incoming, tick)
+		suit.damage(roundi(_incoming * rules.received), tick)
 	hits.resolve(not hero.grounded)
 	suit.restore(_heal)
 	_cleanup()

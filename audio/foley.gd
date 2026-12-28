@@ -5,6 +5,11 @@ extends Node
 const RATE := 24000
 const VOICES := 14
 var clips := {}
+var music: AudioStreamPlayer
+var current: GameSession
+var _battle_until := 0
+var _track_level := -21.0
+var _duck := 0.0
 var pool: Array[AudioStreamPlayer] = []
 var _next := 0
 var _charge_ticks := 0
@@ -21,6 +26,7 @@ func _ready() -> void:
 	_metal(&"bead1", 817, 0.21, 0.085)
 	_metal(&"bead2", 1173, 0.19, 0.079)
 	_metal(&"bead3", 1610, 0.25, 0.067)
+	_metal(&"bead4", 1851, 0.16, 0.062)
 	_metal(&"parry", 1494, 0.22, 0.29)
 	_metal(&"click", 2041, 0.043, 0.35)
 	_metal(&"knock", 461, 0.25, 0.29, -0.18)
@@ -30,9 +36,24 @@ func _ready() -> void:
 	_metal(&"hit", 375, 0.12, 0.54)
 	_metal(&"step", 83, 0.12, 0.49)
 	_metal(&"warning", 1052, 0.38, 0.26)
+	_air(&"bellows", 0.32, 0.57, 0.009)
+	_metal(&"lancet", 184, 0.38, 0.38)
+	_air(&"brine", 0.22, 0.14, 0.072)
+	_metal(&"choir", 88, 0.51, 0.55)
+	_metal(&"breaker", 311, 0.28, 0.58)
+	_air(&"crash", 0.39, 0.31, 0.021)
+	_metal(&"hook", 537, 0.14, 0.58)
 	_air(&"dash", 0.28, 0.18, 0.14)
 	_air(&"snap", 0.39, 0.44, 0.01)
 	_air(&"project", 0.21, 0.21, 0.055)
+	music = AudioStreamPlayer.new()
+	music.name = "Floodgate"
+	music.stream = preload("res://audio/floodgate.ogg")
+	music.bus = &"Music"
+	music.volume_db = _track_level
+	add_child(music)
+	if AudioServer.get_driver_name() != "Dummy" or not Engine.get_write_movie_path().is_empty():
+		music.play()
 
 func _metal(key: StringName, rate: float, seconds: float, grit: float, pan := 0.0) -> void:
 	var rng := RandomNumberGenerator.new()
@@ -87,6 +108,8 @@ func play(key: StringName, bus: StringName = &"Machinery", level := -7.0) -> voi
 	voice.play()
 
 func attach(game: GameSession) -> void:
+	current = game
+	_battle_until = 0
 	for voice in pool:
 		voice.stop()
 	_pending.clear()
@@ -98,13 +121,25 @@ func attach(game: GameSession) -> void:
 	game.field.empty_click.connect(_click)
 	game.weapon.fired.connect(_fire)
 	game.weapon.marked.connect(_mark)
+	game.weapon.switched.connect(_switch)
 	game.suit.hurt.connect(_hurt)
 	game.palm.deflected.connect(_parry)
 
-func advance(tick: int, walking: bool) -> void:
-	if tick in [1, 15, 29]:
+func advance(tick: int, walking: bool, speech := false) -> void:
+	var fighting := not current.enemies.is_empty()
+	if fighting:
+		_battle_until = tick + 180
+	var goal := -9.0 if tick < _battle_until else -21.0
+	if current.stage == "FREE":
+		goal = minf(goal, -12.0)
+	if current.stage == "L03C" or current.meter.multiplier >= 2.0:
+		goal = -7.0
+	_track_level = move_toward(_track_level, goal, 0.5 if goal > _track_level else 0.11)
+	_duck = move_toward(_duck, -5.0 if speech else 0.0, 1.0 if speech else 0.24)
+	music.volume_db = _track_level + _duck
+	if tick in [1, 15, 29] and current.stage in ["L01A", "L02A"]:
 		play(&"knock", &"Machinery", -6)
-	elif tick == 71:
+	elif tick == 71 and current.stage == "L01A":
 		play(&"reply", &"Machinery", -4)
 	if not _pending.is_empty() and tick >= _charge_ticks:
 		play(StringName("bead%d" % _pending.pop_front()), &"Weapon", -4)
@@ -115,6 +150,10 @@ func advance(tick: int, walking: bool) -> void:
 func _cue(event: StringName, _at: Vector3) -> void:
 	match event:
 		&"project": play(&"project", &"Machinery", -6)
+		&"hook": play(&"hook", &"Weapon", -2)
+		&"slam", &"weight", &"wreck", &"resonate": play(&"crash", &"Machinery", -3)
+		&"supply", &"note", &"reveal", &"engage": play(&"bead3", &"UI", -4)
+		&"launch": play(&"dash", &"Machinery", -4)
 		&"dash": play(&"dash", &"Weapon", -5)
 		&"lock", &"brake", &"override", &"clear": play(&"servo", &"Machinery", -4)
 		&"pickup": play(&"line_r", &"UI")
@@ -130,7 +169,14 @@ func _charge(_id: int, count: int, _training: bool) -> void:
 	_pending.append(count)
 
 func _fire(_at: Vector3, _normal: Vector3) -> void:
-	play(&"fire", &"Weapon", -3)
+	var id := current.weapon.slot
+	var keys := [&"click", &"fire", &"bellows", &"lancet", &"brine", &"choir", &"breaker"]
+	play(keys[id], &"Weapon", -2)
+	if id == 2 or id == 5:
+		play(&"fire", &"Weapon", -4)
+
+func _switch(_weapon: int) -> void:
+	play(&"hook", &"Weapon", -12)
 
 func _hurt(_amount: int) -> void:
 	play(&"hit", &"Threat", -1)
