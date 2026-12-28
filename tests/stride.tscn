@@ -1,0 +1,19 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://tests/stride.gd" id="1"]
+[ext_resource type="PackedScene" path="res://actors/player/player.tscn" id="2"]
+[ext_resource type="Resource" path="res://data/watch.tres" id="3"]
+[sub_resource type="BoxShape3D" id="Floor"]
+size = Vector3(10, 1, 140)
+
+[node name="Stride" type="Node3D"]
+script = ExtResource("1")
+rules = ExtResource("3")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.5, 0)
+
+[node name="Shape" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("Floor")
+
+[node name="Player" parent="." instance=ExtResource("2")]

@@ -1,0 +1,124 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://levels/l01/room_a.gd" id="Room"]
+[sub_resource type="BoxShape3D" id="Door"]
+size = Vector3(4, 4, 0.42)
+[sub_resource type="SphereShape3D" id="Rivet"]
+radius = 0.54
+[sub_resource type="SphereShape3D" id="Brake"]
+radius = 0.95
+[sub_resource type="BoxShape3D" id="Panel"]
+size = Vector3(0.96, 1.45, 0.4)
+[sub_resource type="Environment" id="Dock"]
+background_mode = 1
+background_color = Color(0.064, 0.168, 0.205, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.69, 0.82, 0.94, 1)
+ambient_light_energy = 0.85
+tonemap_mode = 2
+tonemap_white = 4.0
+fog_enabled = true
+fog_light_color = Color(0.15, 0.32, 0.38, 1)
+fog_light_energy = 0.48
+fog_density = 0.008
+glow_enabled = true
+glow_intensity = 0.42
+glow_strength = 0.85
+glow_bloom = 0.06
+glow_blend_mode = 1
+
+[node name="L01A" type="Node3D"]
+script = ExtResource("Room")
+
+[node name="StaticGeometry" type="StaticBody3D" parent="."]
+collision_mask = 0
+
+[node name="DynamicGeometry" type="Node3D" parent="."]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Dock")
+
+[node name="Gates" type="Node3D" parent="."]
+
+[node name="Lock" type="StaticBody3D" parent="Gates"]
+position = Vector3(0, 0, -16)
+collision_mask = 0
+
+[node name="Hull" type="CollisionShape3D" parent="Gates/Lock"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="BrakeGate" type="StaticBody3D" parent="Gates"]
+position = Vector3(0, 0, -34)
+collision_mask = 0
+
+[node name="Hull" type="CollisionShape3D" parent="Gates/BrakeGate"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Exit" type="StaticBody3D" parent="Gates"]
+position = Vector3(0, 0, -40)
+collision_mask = 0
+
+[node name="Hull" type="CollisionShape3D" parent="Gates/Exit"]
+position = Vector3(0, 2, 0)
+shape = SubResource("Door")
+
+[node name="Rivet" type="Area3D" parent="DynamicGeometry"]
+position = Vector3(0, 1.62, -15.68)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Hull" type="CollisionShape3D" parent="DynamicGeometry/Rivet"]
+shape = SubResource("Rivet")
+
+[node name="Brake" type="Area3D" parent="DynamicGeometry"]
+position = Vector3(0, 3, -31)
+collision_layer = 16
+collision_mask = 0
+monitoring = false
+
+[node name="Hull" type="CollisionShape3D" parent="DynamicGeometry/Brake"]
+shape = SubResource("Brake")
+
+[node name="Override" type="Area3D" parent="DynamicGeometry"]
+position = Vector3(3.35, 1.28, -32.98)
+collision_layer = 256
+collision_mask = 0
+monitoring = false
+
+[node name="Hull" type="CollisionShape3D" parent="DynamicGeometry/Override"]
+shape = SubResource("Panel")
+
+[node name="Projector" type="Marker3D" parent="DynamicGeometry"]
+position = Vector3(0, 1, -29)
+
+[node name="W1" type="Marker3D" parent="DynamicGeometry"]
+position = Vector3(0, 1, -13)
+
+[node name="Lane" type="Marker3D" parent="DynamicGeometry"]
+position = Vector3(-3, 0, -23)
+
+[node name="Ports" type="Node3D" parent="."]
+
+[node name="East" type="Marker3D" parent="Ports"]
+position = Vector3(3.1, 0, -37.7)
+
+[node name="West" type="Marker3D" parent="Ports"]
+position = Vector3(-6.3, 0, -37.7)
+
+[node name="Reserve" type="Marker3D" parent="Ports"]
+position = Vector3(-5.1, 0, -20.1)
+
+[node name="Checkpoints" type="Node3D" parent="."]
+
+[node name="HeroSpawn" type="Marker3D" parent="Checkpoints"]
+position = Vector3(0, 0, -2)
+
+[node name="Landing" type="Marker3D" parent="Checkpoints"]
+position = Vector3(0, 0, -11.1)
+
+[node name="Actors" type="Node3D" parent="."]
+
+[node name="CombatFX" type="Node3D" parent="."]

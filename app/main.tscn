@@ -1,0 +1,42 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://app/main.gd" id="App"]
+[ext_resource type="Script" path="res://app/game_session.gd" id="Game"]
+[ext_resource type="Script" path="res://ui/visor.gd" id="HUD"]
+[ext_resource type="Script" path="res://ui/pause_sheet.gd" id="Pages"]
+[ext_resource type="Script" path="res://audio/foley.gd" id="Audio"]
+
+[node name="Main" type="Node"]
+process_mode = 3
+script = ExtResource("App")
+
+[node name="GameSession" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("Game")
+
+[node name="WorldSlot" type="Node3D" parent="."]
+process_mode = 1
+
+[node name="Foley" type="Node" parent="."]
+process_mode = 1
+script = ExtResource("Audio")
+
+[node name="Interface" type="CanvasLayer" parent="."]
+
+[node name="Visor" type="Control" parent="Interface"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+mouse_filter = 2
+script = ExtResource("HUD")
+
+[node name="Transition" type="CanvasLayer" parent="."]
+layer = 2
+
+[node name="PauseSheet" type="Control" parent="Transition"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+script = ExtResource("Pages")

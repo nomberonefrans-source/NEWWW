@@ -1,0 +1,301 @@
+msgid ""
+msgstr ""
+"Language: ru\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+msgid "SIGN_VESTA"
+msgstr "В Е С Т А"
+
+msgid "SIGN_BRAKE"
+msgstr "Т О Р М О З"
+
+msgid "SIGN_EXIT"
+msgstr "Л И Ф Т"
+
+msgid "SIGN_HOLD"
+msgstr "НИЖНИЕ ДОКИ"
+
+msgid "SIGN_UP"
+msgstr "НА ВЫХОД"
+
+msgid "SIGN_SERVO"
+msgstr "ПРИВОД"
+
+msgid "SIGN_EMPTY"
+msgstr "ПУСТО"
+
+msgid "SIGN_STAIRS"
+msgstr "ЛЕСТНИЦА"
+
+msgid "SIGN_DASH"
+msgstr "РЫВОК"
+
+msgid "KEY_PRIMARY"
+msgstr "ЛКМ"
+
+msgid "KEY_SECONDARY"
+msgstr "ПКМ"
+
+msgid "KEY_SPACE"
+msgstr "Пробел"
+
+msgid "GAME_NAME"
+msgstr "KEELBREAK"
+
+msgid "LEVEL_HEADER"
+msgstr "L01    /    A       НА БОРТУ НИКОГО"
+
+msgid "GOAL_GAP"
+msgstr "Переберись через разрыв"
+
+msgid "DO_GAP"
+msgstr "Прыжок с разбега  ·  слева есть лестница"
+
+msgid "GOAL_PICKUP"
+msgstr "Забери клепальник"
+
+msgid "DO_PICKUP"
+msgstr "Подойди к синему инструменту"
+
+msgid "GOAL_FIRE"
+msgstr "Открой переборку"
+
+msgid "DO_FIRE"
+msgstr "Выстрели в белую заклёпку"
+
+msgid "GOAL_DOOR"
+msgstr "Иди к проектору"
+
+msgid "DO_DOOR"
+msgstr "Пройди через открытую дверь"
+
+msgid "GOAL_STRIPE"
+msgstr "Встань на бирюзовую метку"
+
+msgid "DO_STRIPE"
+msgstr "Смотри на проектор у дальней двери"
+
+msgid "GOAL_DASH"
+msgstr "Поймай кольца"
+
+msgid "DO_DASH"
+msgstr "Рывок поперёк жёлтой линии"
+
+msgid "DO_STICK"
+msgstr "Рывок вбок через жёлтую линию"
+
+msgid "DO_WAIT"
+msgstr "Оставь нить на пути колец"
+
+msgid "GOAL_RETURN"
+msgstr "Сними тормоз"
+
+msgid "DO_RETURN"
+msgstr "Наведи прицел на три зубца и сорви нить"
+
+msgid "DO_SEND"
+msgstr "Сорви нить"
+
+msgid "DO_MARK"
+msgstr "Следующий срыв уйдёт в маяк"
+
+msgid "DO_FAILED"
+msgstr "Нужен заряд с нити. Попробуй ещё раз"
+
+msgid "DO_FALL"
+msgstr "Падение  ·  −15 ОЗ. Попробуй с разбега"
+
+msgid "GOAL_OPEN"
+msgstr "Тормоз отпущен"
+
+msgid "DO_OPEN"
+msgstr "Подойди к следующей двери"
+
+msgid "DO_OVERRIDE"
+msgstr "Включить ручной привод"
+
+msgid "OVERRIDE_READY"
+msgstr "Доступен ручной привод справа от двери"
+
+msgid "OVERRIDE_USED"
+msgstr "Ручной привод включён"
+
+msgid "GOAL_ENEMY"
+msgstr "Останови Бегунка"
+
+msgid "DO_ENEMY"
+msgstr "Два попадания в корпус или срыв рядом"
+
+msgid "DO_PARRY"
+msgstr "Отбей удар при схождении скоб"
+
+msgid "DO_HEAL"
+msgstr "Срыв рядом с врагом вернёт серое здоровье"
+
+msgid "GOAL_CLEAR"
+msgstr "Путь свободен"
+
+msgid "DO_CLEAR"
+msgstr "Зайди в лифт"
+
+msgid "KEY_MOVE"
+msgstr "Левый стик"
+
+msgid "RINGS"
+msgstr "ЗАЛП"
+
+msgid "SLOT_NAME"
+msgstr "КЛЕПАЛЬНИК"
+
+msgid "REEL_NAME"
+msgstr "КАТУШКА"
+
+msgid "MARK"
+msgstr "Маяк"
+
+msgid "PALM"
+msgstr "Отбой"
+
+msgid "SUIT"
+msgstr "КОСТЮМ"
+
+msgid "CHARGES"
+msgstr "НИТЬ"
+
+msgid "HOLD_T"
+msgstr "ПОВТОР"
+
+msgid "STAMP"
+msgstr "ДОМ 0   /   ЛЮДЕЙ 0"
+
+msgid "OPENING_1"
+msgstr "АДА   •   Заело весы. Спустись и подтверди пустой док."
+
+msgid "OPENING_2"
+msgstr "ИВА   •   У меня на стекле горят окна."
+
+msgid "OPENING_3"
+msgstr "АДА   •   Там аварийные лампы."
+
+msgid "OPENING_4"
+msgstr "ТИМ   •   Вы там, в трубе! Какой у вас номер?"
+
+msgid "KNOCK"
+msgstr "Слева стучат по трубе"
+
+msgid "REPLY"
+msgstr "Снизу отвечают"
+
+msgid "ALERT"
+msgstr "Ножницы справа"
+
+msgid "PAUSE"
+msgstr "Пауза"
+
+msgid "JOURNAL"
+msgstr "Журнал"
+
+msgid "COMPLETED"
+msgstr "Зал пройден"
+
+msgid "GAME_OVER"
+msgstr "Костюм повреждён"
+
+msgid "RETRY"
+msgstr "Повторить зал"
+
+msgid "RESUME"
+msgstr "Продолжить"
+
+msgid "EXIT"
+msgstr "Выйти из игры"
+
+msgid "JOURNAL_TOGGLE"
+msgstr "Управление и журнал"
+
+msgid "BACK"
+msgstr "Назад"
+
+msgid "RECAP"
+msgstr "ЗАЛ A    /    НИЖНИЕ ДОКИ"
+
+msgid "RECAP_SUCCESS"
+msgstr "Заряд вернулся в тормоз. Лифт свободен."
+
+msgid "RECAP_MANUAL"
+msgstr "Лифт открыт ручным приводом."
+
+msgid "RECAP_CAUGHT"
+msgstr "Поймано колец"
+
+msgid "RECAP_TRAINING"
+msgstr "Учебный зал завершён. Дальше по плану — залы B и C."
+
+msgid "RECAP_FALL"
+msgstr "Падение в шахту"
+
+msgid "RECAP_RUNNER"
+msgstr "Бегунок   /   удар ножницами"
+
+msgid "DEATH_ADVICE"
+msgstr "Уходи в сторону, когда сходятся жёлтые скобы."
+
+msgid "DEATH_FALL"
+msgstr "Иди по левой лестнице или прыгни с разбега."
+
+msgid "LOG_TITLE"
+msgstr "СВЯЗЬ"
+
+msgid "LOG_CONTROLS"
+msgstr "УПРАВЛЕНИЕ"
+
+msgid "LOG_WALK"
+msgstr "Движение"
+
+msgid "LOG_JUMP"
+msgstr "Прыжок / отскок"
+
+msgid "LOG_SLIDE"
+msgstr "Подкат / удар вниз"
+
+msgid "LOG_DASH"
+msgstr "Рывок"
+
+msgid "LOG_SHOOT"
+msgstr "Огонь / маяк"
+
+msgid "LOG_SNAP"
+msgstr "Срыв всех нитей"
+
+msgid "LOG_PALM"
+msgstr "Удар / отбой"
+
+msgid "LOG_USE"
+msgstr "Ручной привод"
+
+msgid "LOG_RESTART"
+msgstr "Зажать для повтора"
+
+msgid "LOG_TIP_1"
+msgstr "Сделай боковой рывок через жёлтую линию. Дождись, пока на нити появятся бусины."
+
+msgid "LOG_TIP_2"
+msgstr "Наведи прицел на три белых зубца и сорви нить. Для тормоза достаточно одной бусины."
+
+msgid "LOG_TIP_3"
+msgstr "Если промахнёшься, через 3 секунды проектор даст новый залп."
+
+msgid "HELP_LABEL"
+msgstr "Журнал"
+
+msgid "MUTED"
+msgstr "Включить звук"
+
+msgid "MUTE"
+msgstr "Выключить звук"
+
+msgid "TAGLINE"
+msgstr "СОРВИ КИЛЬ. УДЕРЖИ ГОРОД."
+
+msgid "DO_FLY"
+msgstr "Заряд летит к цели"
