@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://levels/arena/deck.gd" id="1"]
+
+[node name="Deck" type="Node3D"]
+script = ExtResource("1")
+
+[node name="StaticGeometry" type="StaticBody3D" parent="."]
+collision_mask = 0
+[node name="Exit" type="StaticBody3D" parent="."]
+collision_mask = 0
+[node name="Actors" type="Node3D" parent="."]
+[node name="CombatFX" type="Node3D" parent="."]
+[node name="Machinery" type="Node3D" parent="."]
+[node name="Spawn" type="Marker3D" parent="."]
+position = Vector3(0, 0, -2)

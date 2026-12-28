@@ -93,7 +93,7 @@ func _bellows(plan: Dictionary, attack: int) -> void:
 		hits.hit(hits.find(result.collider), rules.pellet_damage * falloff,
 				&"BELLOWS", source, 2, result.collider, attack, i)
 
-func _deposit(point: Vector3, tick: int) -> void:
+func deposit(point: Vector3, tick: int) -> void:
 	var floor_hit := query.ray(point + Vector3.UP * 0.1, point + Vector3.DOWN * rules.pool_drop, Layers.WORLD)
 	if floor_hit.is_empty() or floor_hit.normal.y < 0.68:
 		return
@@ -272,7 +272,7 @@ func _impact(flight: Flight, enemy: Runner, zone: Object, at: Vector3, tick: int
 		Kind.GLOB:
 			method = &"BRINE"
 			weapon = 4
-			_deposit(at, tick)
+			deposit(at, tick)
 			flight.spent = true
 		Kind.WAVE:
 			method = &"CHOIR"
@@ -380,7 +380,7 @@ func _move(flight: Flight, tick: int, dt: float, aim: Vector3) -> void:
 			flight.seen.clear()
 		else:
 			if flight.kind == Kind.GLOB:
-				_deposit(end + wall.normal * 0.04, tick)
+				deposit(end + wall.normal * 0.04, tick)
 			flight.spent = true
 	flight.remainder = left
 	if flight.kind == Kind.GLOB:

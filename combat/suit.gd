@@ -44,3 +44,15 @@ func restore(amount: int) -> int:
 	hp += healed
 	grey -= healed
 	return healed
+
+func station() -> void:
+	hp = maxi(hp, rules.exit_station)
+	grey = 0
+	portions.clear()
+
+func ampoule() -> void:
+	if hp <= 0:
+		return
+	var real := mini(rules.max_hp - hp, rules.ampoule_amount)
+	var banked := restore(real)
+	hp += real - banked

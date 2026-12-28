@@ -28,6 +28,7 @@ var course := Vector3.FORWARD
 var remaining := 0.0
 var attacking := false
 var pending_hit := false
+var impact_amount := 0
 var lift := 0.0
 var gate_z := INF
 var waypoint := Vector3.INF
@@ -163,6 +164,9 @@ func damage_factor(zone: Object, at: Vector3, weapon: int, tick: int) -> float:
 			stun(tick)
 		return rules.eye_multiplier if weapon == 1 else rules.eye_bonus
 	return 1.0
+
+func hit_part(_zone: Object, _value: int, _tick: int) -> void:
+	pass
 
 func hurt(amount: int) -> void:
 	if amount <= 0 or state == State.DEAD:

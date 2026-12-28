@@ -7,22 +7,37 @@ signal restart_requested
 signal cue(event: StringName, point: Vector3)
 signal completed
 signal defeated
+signal found(id: String)
+signal travel(id: String)
+signal machine_created(machine: Runner)
 
 const ROOM := preload("res://levels/l01/room_a.tscn")
+const DECK := preload("res://levels/arena/deck.tscn")
 const HERO := preload("res://actors/player/player.tscn")
 const RUNNER := preload("res://actors/enemies/runner.tscn")
 const WATCH := preload("res://data/watch.tres")
+const V := preload("res://data/voyage.tres")
 
 var rules: Ruleset
+var stage: String
+var level: Node3D
+var fx: Node3D
 var room: RoomA
+var arena: Deck
+var operation: Operation
 var hero: PlayerMotor
 var runner: Runner
+var enemies: Array[Runner] = []
+var ampoules: Array[Dictionary] = []
 var input: InputRouter
 var query: QueryWorld
 var field: CableField
 var palm: Palm
 var shots: ProjectileWorld
 var weapon: WeaponRack
+var tools: ToolWorld
+var hits: DamageQueue
+var meter := StyleMeter.new()
 var suit: Suit
 var receiver: Receiver
 var tick := 0
@@ -41,32 +56,58 @@ var replay := false
 var held_restart := 0
 var caught := 0
 var returns := 0
-var score := 0
+var score: int:
+	get: return meter.points
 var _deflect_reward := false
+var _incoming := 0
+var _heal := 0
 
-func setup(slot: Node3D, world_number: int, previously_opened := false) -> void:
+func setup(slot: Node3D, world_number: int, previously_opened := false,
+		id := "L01A", data: Dictionary = {}) -> void:
 	generation = world_number
 	replay = previously_opened
+	stage = id
+	assert(V.valid(id))
 	rules = WATCH.duplicate(true)
 	input = InputRouter.new(rules)
-	room = ROOM.instantiate()
-	slot.add_child(room)
+	meter.restore(data.get("meter", {}))
+	level = ROOM.instantiate() if id == "L01A" else DECK.instantiate()
+	slot.add_child(level)
 	hero = HERO.instantiate()
-	hero.position = room.actors.to_local(room.spawn.global_position)
-	room.actors.add_child(hero)
+	if id == "L01A":
+		room = level
+		fx = room.fx
+		hero.position = room.actors.to_local(room.spawn.global_position)
+		room.actors.add_child(hero)
+	else:
+		arena = level
+		arena.build(id)
+		fx = arena.fx
+		hero.position = arena.spawn.position
+		arena.actors.add_child(hero)
 	hero.setup(rules)
 	hero.reset_physics_interpolation()
-	query = QueryWorld.new(room)
+	query = QueryWorld.new(level)
 	field = CableField.new(rules, query)
 	palm = Palm.new(rules, query)
 	shots = ProjectileWorld.new(rules, query, field, palm)
 	weapon = WeaponRack.new(rules, query)
 	suit = Suit.new(rules)
-	receiver = Receiver.new(RoomA.CHANNEL)
-	receiver.activated.connect(_open_brake)
-	receiver.rejected.connect(_reject)
+	hits = DamageQueue.new(enemies, meter)
+	tools = ToolWorld.new(hero, hits, field, weapon)
+	tools.mechanism.connect(_mechanism)
+	tools.effect.connect(_effect)
+	hits.contact.connect(_hit)
+	hits.killed.connect(_kill)
 	field.charge_changed.connect(_caught)
 	palm.deflected.connect(_deflect)
+	suit.hurt.connect(_hurt)
+	if room:
+		receiver = Receiver.new(RoomA.CHANNEL)
+		receiver.activated.connect(_open_brake)
+		receiver.rejected.connect(_reject)
+	else:
+		operation = Operation.new(self, data)
 
 func _physics_process(dt: float) -> void:
 	if auto_step and not finished and suit and suit.hp > 0:
@@ -87,10 +128,50 @@ func _deflect(training: bool) -> void:
 	if not training:
 		_deflect_reward = true
 
-func _caught(_id: int, count: int, training: bool) -> void:
+func _caught(id: int, _count: int, training: bool) -> void:
 	caught += 1
-	if count == 1 and not training:
-		score += 60
+	if training:
+		return
+	for line in field.active:
+		if line.id == id:
+			var real := line.charges.count(&"")
+			if real == 1:
+				meter.note(&"CATCH")
+			if real >= 3:
+				meter.triple_catch = true
+			break
+
+func _hurt(_amount: int) -> void:
+	meter.hurt()
+
+func _hit(enemy: Runner, _amount: int) -> void:
+	cue.emit(&"hit", enemy.centre())
+
+func _kill(enemy: Runner, _method: StringName) -> void:
+	cue.emit(&"wreck", enemy.centre())
+	if enemy.heavy and not enemy.boss:
+		ampoules.append({"point": enemy.centre(), "id": enemy.id, "expires": tick + rules.ampoule_life})
+
+func _effect(event: StringName, point: Vector3) -> void:
+	cue.emit(event, point)
+
+func _ring(start: Vector3, speed: Vector3, damage: int) -> void:
+	shots.spawn(Shot.Kind.RING, start, speed, tick, &"", damage)
+	cue.emit(&"project", start)
+
+func _pulse(origin: Vector3, goal: Vector3) -> void:
+	tools.trace.emit(origin, goal, &"BEAM")
+	cue.emit(&"project", origin)
+
+func _warn(enemy: Runner) -> void:
+	cue.emit(&"windup", enemy.centre())
+
+func register(enemy: Runner) -> void:
+	enemy.announced.connect(_warn.bind(enemy))
+	enemy.ring.connect(_ring)
+	enemy.pulse.connect(_pulse)
+	machine_created.emit(enemy)
+	cue.emit(&"runner", enemy.global_position)
 
 func _spawn_runner() -> void:
 	if not receiver.opened or runner or hero.global_position.z > -26.0:
@@ -109,61 +190,43 @@ func _spawn_runner() -> void:
 		room.actors.add_child(runner)
 		runner.setup(rules, tick, room.gate.global_position.z)
 		runner.reset_physics_interpolation()
-		runner.announced.connect(_windup)
+		enemies.append(runner)
+		register(runner)
 		port = null
-		cue.emit(&"runner", runner.global_position)
-
-func _windup() -> void:
-	cue.emit(&"windup", runner.centre())
 
 func _aim() -> void:
 	var aim := query.aim(hero.camera, rules.reach)
 	target = aim.position
 	aiming_at = aim.collider
-	near_panel = (room.manual_enabled or replay) and not receiver.opened and room.panel_in_reach(hero, query, rules.use_distance)
+	if room:
+		near_panel = (room.manual_enabled or replay) and not receiver.opened and room.panel_in_reach(hero, query, rules.use_distance)
 
-func _resolve_weapon(plan: Dictionary) -> int:
-	var damage := weapon.commit(plan)
-	if damage <= 0:
-		return 0
-	var zone: Object = plan.collider
+func _mechanism(zone: Object) -> void:
+	if not room:
+		return
 	if zone == room.rivet:
 		room.break_rivet()
 		cue.emit(&"lock", room.rivet.global_position)
 	elif zone == room.brake:
 		_reject()
-	elif runner and runner.owns(zone):
-		return roundi(damage * rules.eye_multiplier) if zone == runner.eye else damage
-	return 0
-
-func _runner_contact(motion: PlayerMotor.Motion) -> int:
-	var trips := field.cross(runner.id, runner.previous, runner.global_position,
-			rules.runner_height, rules.runner_radius)
-	if trips > 0:
-		runner.slow_until = tick + rules.slow_ticks
-	var centre := runner.centre()
-	if motion.slammed and centre.distance_to(motion.finish) <= rules.slam_radius and query.clear(motion.finish + Vector3.UP * 0.1, centre):
-		runner.lift = rules.slam_lift
-		trips += rules.slam_damage
-	if palm.active(tick) and palm.in_sector(hero.camera.global_position, -hero.camera.global_basis.z, centre):
-		if runner.pending_hit or runner.attacking:
-			palm.parry(false)
-			runner.stun(tick)
-			trips += rules.parry_damage
-		elif palm.strike(tick):
-			trips += rules.palm_damage
-	return trips
 
 func _lost_footing() -> void:
 	suit.damage(rules.fall_damage, tick, true)
 	if suit.hp == 0:
 		return
-	if not hero.warp(room.last_safe.global_position):
-		if not hero.warp(room.spawn.global_position):
-			push_error("L01 A: both landing markers occupied")
-			restart_requested.emit()
-			return
+	if hero.hook:
+		hero.hook.release(tick)
+	var safe := room.last_safe.global_position if room else operation.last_safe
+	var fallback := room.spawn.global_position if room else arena.spawn.global_position
+	if not hero.warp(safe) and not hero.warp(fallback):
+		restart_requested.emit()
+		return
 	cue.emit(&"fall", hero.global_position)
+
+func finish() -> void:
+	if not finished:
+		finished = true
+		completed.emit()
 
 func _update_mission(cmd: CommandFrame, motion: PlayerMotor.Motion) -> void:
 	if not weapon.equipped:
@@ -181,8 +244,150 @@ func _update_mission(cmd: CommandFrame, motion: PlayerMotor.Motion) -> void:
 		room.open_door(room.exit_gate)
 		cue.emit(&"clear", runner.centre())
 	if cleared and hero.global_position.z < -RoomA.DEPTH - 0.8:
-		finished = true
-		completed.emit()
+		finish()
+
+func _impact(impact: Dictionary) -> void:
+	var shot: Shot = impact.shot
+	var collider: Object = impact.collider
+	if room and collider == room.brake:
+		receiver.accept(shot)
+	elif collider == hero:
+		_incoming = maxi(_incoming, shot.damage)
+	elif collider and collider is Area3D:
+		if arena and collider in arena.targets:
+			operation.accept(shot, collider)
+		else:
+			var method := &"BEAD" if shot.kind == Shot.Kind.RETURNED else &"PARRY"
+			hits.hit(hits.find(collider), shot.damage, method, shot.position - shot.velocity.normalized(), 0, collider)
+	if shot.kind == Shot.Kind.RETURNED:
+		cue.emit(&"impact", impact.point)
+
+func _glove() -> void:
+	if not palm.active(tick):
+		return
+	var eye := hero.camera.global_position
+	var facing := -hero.camera.global_basis.z
+	var closest: Runner
+	var distance := INF
+	for enemy in enemies:
+		var at := enemy.centre()
+		if enemy.boss and enemy.parryable and (enemy.attacking or enemy.pending_hit):
+			# The lever tip, rather than the high torso, comes within arm's reach.
+			at = eye + eye.direction_to(enemy.centre()) * 1.4
+			if enemy.global_position.distance_to(hero.global_position) > rules.scale_sweep_radius + 0.3:
+				continue
+			if not query.clear(enemy.centre(), at):
+				continue
+		if not palm.in_sector(eye, facing, at):
+			continue
+		if enemy.parryable and (enemy.pending_hit or enemy.attacking):
+			palm.parry(false)
+			enemy.stun(tick)
+			hits.hit(enemy, rules.parry_damage, &"PARRY", eye)
+			return
+		if palm.strike(tick) and eye.distance_to(at) < distance:
+			closest = enemy
+			distance = eye.distance_to(at)
+	if closest:
+		hits.hit(closest, rules.palm_damage, &"PALM", eye)
+
+func _contact(enemy: Runner, motion: PlayerMotor.Motion) -> void:
+	var trips := field.cross(enemy.id, enemy.previous, enemy.global_position, enemy.height, enemy.hurt_radius)
+	if trips > 0:
+		if not enemy.boss:
+			enemy.slow_until = tick + rules.slow_ticks
+		hits.hit(enemy, trips, &"TRIP")
+	if motion.slammed and enemy.centre().distance_to(motion.finish) <= rules.slam_radius and query.clear(motion.finish + Vector3.UP * 0.1, enemy.centre()):
+		if not enemy.heavy:
+			enemy.lift = rules.slam_lift
+		hits.hit(enemy, rules.slam_damage, &"SLAM")
+	if enemy.pending_hit:
+		_incoming = maxi(_incoming, enemy.power)
+		enemy.pending_hit = false
+	_incoming = maxi(_incoming, enemy.impact_amount)
+	enemy.impact_amount = 0
+	if enemy.slammed_wall:
+		hits.hit(enemy, rules.shove_impact, &"CRUSH")
+		enemy.slammed_wall = false
+	if enemy.global_position.y < -6.0:
+		hits.hit(enemy, enemy.hp, &"CRUSH" if tick < enemy.credited_until else &"FALL")
+
+func _snap(cmd: CommandFrame) -> void:
+	var batch := field.snap(cmd.tapped(&"snap"), target, tick, weapon.beacon(tick))
+	if not batch:
+		return
+	weapon.clear_mark()
+	shots.release(batch, tick)
+	var victims := 0
+	var crossed := false
+	for enemy in enemies:
+		var damaged := false
+		var point := enemy.centre()
+		for burst in batch.bursts:
+			var hit_point := point
+			# A high hull can overlap a cable at its lower rim.
+			if enemy.boss:
+				hit_point.y = clampf(burst.a.y, enemy.global_position.y, enemy.global_position.y + enemy.height)
+			if not burst.hits(hit_point, query):
+				continue
+			var at := QueryWorld.nearest(hit_point, burst.a, burst.b)
+			if hits.hit(enemy, burst.damage, &"SNAP", at):
+				damaged = true
+				if burst.a == burst.b:
+					crossed = true
+		if damaged:
+			victims += 1
+			if tick < enemy.wet_until:
+				hits.hit(enemy, rules.electric_bonus, &"ARC")
+				enemy.wet_until = -1
+				enemy.dry_until = tick + rules.dry_ticks
+	if crossed:
+		meter.note(&"CROSS")
+	if victims >= 3:
+		meter.note(&"NET")
+		cue.emit(&"net", hero.global_position)
+	_heal += mini(rules.snap_heal_limit, rules.snap_heal * victims)
+
+func _cleanup() -> void:
+	for i in range(enemies.size() - 1, -1, -1):
+		var enemy := enemies[i]
+		if enemy.hp == 0:
+			enemies.remove_at(i)
+			if arena and not enemy.boss:
+				operation.director.paths.forget(enemy.id)
+				enemy.queue_free()
+	for i in range(ampoules.size() - 1, -1, -1):
+		var item := ampoules[i]
+		if tick >= item.expires:
+			ampoules.remove_at(i)
+		elif hero.camera.global_position.distance_to(item.point) <= rules.ampoule_range and query.clear(hero.camera.global_position, item.point):
+			suit.ampoule()
+			cue.emit(&"supply", item.point)
+			ampoules.remove_at(i)
+
+func _move(cmd: CommandFrame, dt: float) -> PlayerMotor.Motion:
+	if room:
+		_spawn_runner()
+		if runner and not cleared:
+			runner.decide(tick, hero, query)
+	else:
+		operation.plan(cmd)
+	var motion := hero.step(cmd, dt)
+	for enemy in enemies:
+		enemy.step(tick, dt, hero, motion)
+	if room:
+		room.update_position(hero)
+	if hero.global_position.y < -6.0:
+		_lost_footing()
+	if motion.dashed:
+		cue.emit(&"dash", motion.start)
+	if motion.jumped:
+		cue.emit(&"jump", motion.start)
+	if motion.landed:
+		cue.emit(&"slam" if motion.slammed else &"land", motion.finish)
+	if motion.dash_finished:
+		field.add(motion.line_a, motion.line_b, tick)
+	return motion
 
 func step(cmd: CommandFrame, dt: float) -> void:
 	if cmd.tick != tick or finished or suit.hp == 0:
@@ -191,78 +396,48 @@ func step(cmd: CommandFrame, dt: float) -> void:
 	if held_restart >= rules.restart_hold:
 		restart_requested.emit()
 		return
-	# 1–3. Snapshot time, enemy intent and one motion per actor.
+	_incoming = 0
+	_heal = 0
+	# 1–3. Immutable command, clocks, enemy intent, one physical move.
+	hits.begin(tick)
 	field.expire(tick)
 	suit.expire(tick)
-	_spawn_runner()
-	if runner and not cleared:
-		runner.decide(tick, hero, query)
-	var motion := hero.step(cmd, dt)
-	if runner and not cleared:
-		runner.step(tick, dt, hero, motion)
-	room.update_position(hero)
-	if hero.global_position.y < -6.0:
-		_lost_footing()
-	if motion.dashed:
-		cue.emit(&"dash", motion.start)
-	if motion.jumped:
-		cue.emit(&"jump", motion.start)
-	if motion.landed:
-		cue.emit(&"land", motion.finish)
-	# 4. Record the real dash endpoints before testing this tick's contacts.
-	if motion.dash_finished:
-		field.add(motion.line_a, motion.line_b, tick)
+	if not (arena and arena.trial):
+		meter.advance(not enemies.is_empty(), hero.grounded)
+	var motion := _move(cmd, dt)
+	# 4–5. The new cable and the palm participate in this tick. New shots do not.
 	palm.begin(cmd)
 	_aim()
-	var plan := weapon.prepare(cmd, hero)
-	if not receiver.opened and room.project(tick, shots, rules):
+	var plan := weapon.prepare(cmd, hero, tools.discs, tools.recallable > 0)
+	if room and not receiver.opened and room.project(tick, shots, rules):
 		cue.emit(&"project", room.projector.global_position)
-	# 5. Shots created on the current tick never move yet.
-	var damage := 0
-	var incoming := 0
 	var impacts := shots.advance(tick, dt, hero.camera.global_position, -hero.camera.global_basis.z, target)
-	for contact in impacts:
-		var shot: Shot = contact.shot
-		if contact.collider == room.brake:
-			receiver.accept(shot)
-		elif runner and runner.owns(contact.collider):
-			damage += shot.damage
-		elif contact.collider == hero:
-			incoming = maxi(incoming, shot.damage)
-		if shot.kind == Shot.Kind.RETURNED:
-			cue.emit(&"impact", contact.point)
-	if runner and not cleared:
-		damage += _runner_contact(motion)
-		if runner.pending_hit:
-			incoming = maxi(incoming, rules.runner_damage)
-			runner.pending_hit = false
-	# 6. Resolve F ahead of W1, including the last catch on this tick.
-	var heal := 0
-	var batch := field.snap(cmd.tapped(&"snap"), target, tick, weapon.beacon(tick))
-	if batch:
-		weapon.clear_mark()
-		shots.release(batch, tick)
-		if runner and not cleared:
-			var direct := batch.damage_at(runner.centre(), query)
-			damage += direct
-			if direct > 0:
-				heal = mini(rules.snap_heal_limit, rules.snap_heal)
-	damage += _resolve_weapon(plan)
-	# 7–9. Damage, then recovery for a living hero, then the room and the HUD.
-	if damage > 0 and runner:
-		runner.hurt(damage)
-		cue.emit(&"hit", runner.centre())
-	if incoming > 0 and tick >= hero.protected_until:
-		suit.damage(incoming, tick)
+	for impact in impacts:
+		_impact(impact)
+	tools.advance(tick, dt, target)
+	_glove()
+	for enemy in enemies:
+		_contact(enemy, motion)
 	if _deflect_reward:
+		meter.note(&"PARRY")
 		hero.reward_parry(tick)
-		heal += rules.parry_heal
+		_heal += rules.parry_heal
 		_deflect_reward = false
-	suit.restore(heal)
-	if suit.hp > 0:
+	# 6. F can return the very last catch of the tick. A new mark belongs to the next snap.
+	_snap(cmd)
+	tools.fire(plan)
+	# 7–9. Health first. Recovery never revives. Only a survivor can advance the mission.
+	if _incoming > 0 and tick >= hero.protected_until:
+		suit.damage(_incoming, tick)
+	hits.resolve(not hero.grounded)
+	suit.restore(_heal)
+	_cleanup()
+	if suit.hp <= 0:
+		defeated.emit()
+	elif room:
 		_update_mission(cmd, motion)
 	else:
-		defeated.emit()
+		operation.update(cmd)
 	cross_visible = field.intersection().is_finite()
 	var mark := weapon.beacon(tick)
 	beacon_visible = mark.is_finite() and query.clear(hero.camera.global_position, mark)

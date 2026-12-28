@@ -18,7 +18,7 @@ run_case() {
         printf '%s\n' "$output" >&2
         exit 1
     fi
-    grep -E '^(T[0-9]|RATE|M0|BENCH|LESSON|EXTRA|INPUT|TOOLS)' <<<"$output" || true
+    grep -E '^(T[0-9]|RATE|M0|BENCH|LESSON|EXTRA|INPUT|TOOLS|VOYAGE)' <<<"$output" || true
 }
 run_case 'Godot Engine' --import
 run_case '0 failed' --fixed-fps 60 --quit-after 1300 tests/boot.tscn
@@ -44,4 +44,5 @@ for fps in 30 60 120 144 165 240 360 500; do
 done
 run_case '0 failed' --fixed-fps 60 --quit-after 10 tests/bench.tscn
 run_case '0 failed' --fixed-fps 60 --quit-after 13000 tests/lesson.tscn
-printf '%s\n' "PASS | KEELBREAK M0–M1"
+run_case '0 failed' --fixed-fps 60 --quit-after 46000 tests/voyage.tscn
+printf '%s\n' "PASS | KEELBREAK"

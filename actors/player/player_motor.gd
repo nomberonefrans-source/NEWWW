@@ -21,6 +21,7 @@ class Motion:
 var rules: Ruleset
 var hook: Grapple
 var conveyor := Vector3.ZERO
+var wind := Vector3.ZERO
 var _external := Vector3.ZERO
 var stock: int
 var recharge_at := -1
@@ -250,7 +251,7 @@ func _walk(cmd: CommandFrame, wish: Vector3, dt: float, motion: Motion) -> void:
 		# Integrate gravity in two half-steps. move_and_slide uses the midpoint
 		# velocity, preserving the specified launch speed and ballistic apex.
 		velocity.y -= rules.gravity * dt * 0.5
-	var drift := conveyor if was_grounded else Vector3.ZERO
+	var drift := (conveyor if was_grounded else Vector3.ZERO) + wind
 	velocity += drift
 	move_and_slide()
 	velocity -= drift

@@ -280,3 +280,41 @@ extends Resource
 @export var roller_damage := 32
 @export var roller_interval := 270
 @export var roller_open := 108
+
+@export_group("B1 Weighmaster")
+@export var scale_hp := 1500
+@export var scale_torso := 0.65
+@export var scale_eye := 1.5
+@export var scale_cup := 70
+@export var scale_window := 60
+@export var scale_reveal := 132
+@export var scale_resist := 240
+@export var scale_recover := 66
+@export var scale_rail := 9.0
+@export var scale_speed := 3.0
+@export var scale_gun_warn := 45
+@export var scale_gun_power := 11
+@export var scale_gun_speed := 17.0
+@export var scale_gun_repeat := 9
+@export var scale_drop_warn := 66
+@export var scale_drop_radius := 3.2
+@export var scale_drop_power := 26
+@export var scale_drop_cover := 180
+@export var scale_drop_repeat := 33
+@export var scale_sweep_warn := 51
+@export var scale_sweep_radius := 7.0
+@export var scale_sweep_power := 20
+@export var scale_gust_warn := 75
+@export var scale_gust_speed := 12.0
+@export var scale_gust_duration := 27
+@export var scale_last_open := 180
+@export var scale_bridge_warn := 120
+@export var scale_rail_height := 4.0
+@export var scale_cup_distance := 3.0
+@export var scale_phase_two := 0.6
+@export var scale_phase_three := 0.25
+
+@export_group("Supply")
+@export var ampoule_amount := 12
+@export var ampoule_range := 3.0
+@export var ampoule_life := 480

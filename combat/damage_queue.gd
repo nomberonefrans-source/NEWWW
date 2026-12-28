@@ -45,6 +45,7 @@ func hit(enemy: Runner, amount: float, method: StringName, origin := Vector3.INF
 	var value := roundi(amount * enemy.damage_factor(zone, origin, weapon, tick))
 	if value <= 0:
 		return false
+	enemy.hit_part(zone, value, tick)
 	if not _hits.has(enemy.id):
 		_hits[enemy.id] = []
 	_hits[enemy.id].append({"amount": value, "method": method, "weapon": weapon})

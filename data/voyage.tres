@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="Voyage" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://data/voyage.gd" id="1"]
+
+[resource]
+script = ExtResource("1")
+missions = {
+"L01": {"goal": 2000, "seconds": 190, "after": "L02A"},
+"L02": {"goal": 3300, "seconds": 240, "after": "L03A"},
+"L03": {"goal": 2650, "seconds": 255, "after": ""}
+}
+costs = PackedInt32Array(0, 1, 2, 2, 3, 3, 5, 0)
+decks = {
+"L01A": {"size": Vector3(18, 40, 10), "next": "L01B", "waves": [[1]], "intro": ["ADA_ZERO", "IVA_WINDOWS", "ADA_LAMPS"]},
+"L01B": {"size": Vector3(26, 28, 12), "next": "L01C", "waves": [[1, 1], [2, 1, 1]], "ports": "NE", "tools": [1], "note": "Z01", "intro": ["IVA_LIGHT"]},
+"L01C": {"size": Vector3(32, 32, 14), "waves": [[2, 2, 1, 1, 1]], "ports": "WN", "tools": [1], "task": "PIPE", "outro": ["TIM_SPOONS", "IVA_SPOONS"]},
+"L02A": {"size": Vector3(20, 24, 10), "next": "L02B", "waves": [[1, 1, 1]], "ports": "N", "tools": [1], "task": "W2", "intro": ["IVA_CART", "IVA_MANIFEST"]},
+"L02B": {"size": Vector3(34, 32, 13), "next": "L02C", "waves": [[3, 3, 2], [4, 1, 1, 2]], "ports": "EN", "tools": [1, 2], "trial": "R1", "intro": ["ADA_SORT"]},
+"L02C": {"size": Vector3(30, 36, 12), "waves": [[4, 2, 2], [1, 1, 1, 3, 3]], "ports": "NW", "tools": [1, 2], "task": "BRAKE", "note": "Z02", "outro": ["BRAM_SCRAP", "TIM_STARS"]},
+"L03A": {"size": Vector3(18, 26, 10), "next": "L03B", "waves": [[2, 1, 1]], "ports": "N", "tools": [1, 2], "task": "BADGE", "intro": ["IVA_BADGE", "ADA_CONFIRM"]},
+"L03B": {"size": Vector3(30, 32, 12), "next": "L03C", "waves": [[4, 4, 1], [3, 2, 1, 1, 1]], "ports": "NS", "tools": [1, 2], "task": "PIN", "note": "Z03", "intro": ["BRAM_PIN"]},
+"L03C": {"size": Vector3(32, 36, 16), "waves": [[7]], "ports": "", "tools": [1, 2], "boss": true, "intro": ["BRAM_TARE"], "outro": ["BRAM_OVER", "TIM_NAMES", "IVA_CUTTER"]},
+"R1": {"size": Vector3(18, 42, 10), "waves": [], "tools": [1, 2], "task": "TRIAL", "ports": ""},
+"FREE": {"size": Vector3(54, 64, 22), "waves": [], "tools": [1, 2, 3, 4, 5, 6], "hook": true, "ports": "NEWS"}
+}
