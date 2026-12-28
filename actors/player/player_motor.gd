@@ -225,10 +225,14 @@ func _walk(cmd: CommandFrame, wish: Vector3, dt: float, motion: Motion) -> void:
 	motion.jumped = _try_jump(tick, wish)
 	if slamming:
 		velocity.y = -rules.slam_speed
-	elif not motion.jumped:
-		velocity.y -= rules.gravity * dt
+	else:
+		# Integrate gravity in two half-steps. move_and_slide uses the midpoint
+		# velocity, preserving the specified launch speed and ballistic apex.
+		velocity.y -= rules.gravity * dt * 0.5
 	move_and_slide()
 	grounded = is_on_floor()
+	if not grounded and not slamming and not is_on_ceiling():
+		velocity.y -= rules.gravity * dt * 0.5
 	motion.landed = grounded and not was_grounded
 	if grounded and slamming:
 		slamming = false

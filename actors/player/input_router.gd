@@ -30,9 +30,9 @@ func clear() -> void:
 	_motion = Vector2.ZERO
 	_last = null
 
-func collect(event: InputEvent) -> void:
+func collect(event: InputEvent, captured := Input.mouse_mode == Input.MOUSE_MODE_CAPTURED) -> void:
 	if event is InputEventMouseMotion:
-		if Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
+		if captured:
 			_motion += event.screen_relative
 			pad = false
 		return

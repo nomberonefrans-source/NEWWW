@@ -17,6 +17,8 @@ var _completed_once := false
 var _journal_parent := PauseSheet.Page.GAME
 
 func _ready() -> void:
+	# Route every mouse packet. The router consumes their sum exactly once per physics tick.
+	Input.use_accumulated_input = false
 	sheet.choice.connect(_menu)
 	get_window().focus_exited.connect(_focus_lost)
 	get_window().min_size = Vector2i(800, 450)

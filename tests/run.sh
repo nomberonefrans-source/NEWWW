@@ -18,13 +18,25 @@ run_case() {
         printf '%s\n' "$output" >&2
         exit 1
     fi
-    grep -E '^(T[0-9]|M0|BENCH|LESSON|EXTRA|INPUT)' <<<"$output" || true
+    grep -E '^(T[0-9]|RATE|M0|BENCH|LESSON|EXTRA|INPUT)' <<<"$output" || true
 }
 run_case 'Godot Engine' --import
 run_case '0 failed' --fixed-fps 60 --quit-after 1300 tests/boot.tscn
-for fps in 30 60 144; do
+baseline=""
+for fps in 30 60 120 144 165 240 360 500; do
     printf 'Render cadence %s fps\n' "$fps"
-    run_case 'T01 |' --fixed-fps "$fps" --quit-after 900 tests/stride.tscn
+    run_case 'T01 |' --fixed-fps "$fps" --quit-after "$((fps * 7))" tests/stride.tscn
+    result=$(run_case '0 failed' --fixed-fps "$fps" --quit-after "$((fps * 12))" tests/rate.tscn) || {
+        printf '%s\n' "$result" >&2
+        exit 1
+    }
+    printf '%s\n' "$result"
+    timeline=$(grep '^RATE |' <<<"$result")
+    if [[ -n $baseline && $baseline != "$timeline" ]]; then
+        printf 'FAIL | physics diverged at %s fps\n' "$fps" >&2
+        exit 1
+    fi
+    baseline=$timeline
 done
 run_case '0 failed' --fixed-fps 60 --quit-after 10 tests/bench.tscn
 run_case '0 failed' --fixed-fps 60 --quit-after 13000 tests/lesson.tscn
