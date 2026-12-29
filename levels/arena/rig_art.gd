@@ -21,9 +21,9 @@ func build(session: GameSession) -> void:
 		var pivot := A.pivot(deck.equipment, code, deck.markers[code])
 		pivots[code] = pivot
 		match code:
-			"W2":
+			"W2", "W3", "W4", "W5", "W6":
 				var model := Implements.new()
-				model.build(pivot, 2)
+				model.build(pivot, code.right(1).to_int())
 				model.root.scale = Vector3.ONE * 1.85
 				var grip := A.new(pivot)
 				for sign_: int in [-1, 1]:
@@ -164,14 +164,14 @@ func sync() -> void:
 	for key: String in pivots:
 		var node: Node3D = pivots[key]
 		node.visible = not op.used.has(key)
-		if key == "W2":
+		if key.begins_with("W") and key.right(1).is_valid_int():
 			node.rotation.y = 0.013 * t
 		elif key.begins_with("PIN") or key.begins_with("R"):
 			node.visible = node.visible and game.cleared
 	if belt and not deck.opened:
 		belt.position.z = fmod(t * Deck.V.lane_speed / 60.0, 2.0)
 	if bridge:
-		var boss := op.boss
+		var boss := op.boss as Weighmaster
 		bridge.visible = boss and boss.bridge_at > 0 and (t % 18) < 12
 		shift.visible = boss and boss.hp > 0 and boss.move == Weighmaster.Move.WIND and boss.busy()
 		if shift.visible:

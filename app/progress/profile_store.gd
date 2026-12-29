@@ -75,7 +75,7 @@ func _valid(candidate: Dictionary) -> bool:
 	var returned: Variant = run.get("returned", "")
 	if returned != "" and (not returned is String or returned != V.decks[candidate.checkpoint].get("trial", "")):
 		return false
-	if not _number(run.get("slot", 0), 6):
+	if not _number(run.get("slot", 0), 6) or not run.get("issued", false) is bool:
 		return false
 	var values: Dictionary = run.get("meter", {})
 	for key in ["elapsed", "wounds", "deaths", "kills", "points"]:
@@ -166,10 +166,13 @@ func checkpoint(id: String, snapshot: Dictionary) -> bool:
 	data.checkpoint = id
 	data.run = {"meter": snapshot.get("meter", {}).duplicate(true), "hp": snapshot.get("hp", 100),
 		"assisted": snapshot.get("assisted", false), "mode": snapshot.get("mode", "WATCH"),
-		"returned": snapshot.get("returned", ""), "slot": snapshot.get("slot", 0)}
+		"returned": snapshot.get("returned", ""), "slot": snapshot.get("slot", 0), "issued": snapshot.get("issued", false)}
 	if id == "L01B":
 		data.opened = true
 	return commit()
+
+func trial_available(id: String) -> bool:
+	return id in data.brakes or V.trial_mission(id) in data.finished
 
 func remember(id: String) -> bool:
 	var list: Array = data.brakes if id.begins_with("R") else data.finds

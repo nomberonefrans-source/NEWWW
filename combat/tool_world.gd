@@ -262,6 +262,7 @@ func _impact(flight: Flight, enemy: Runner, zone: Object, at: Vector3, tick: int
 				if not wall.is_empty() and absf(wall.normal.y) < 0.65:
 					enemy.stun(tick, rules.pin_ticks)
 					enemy.pin_until = tick + rules.pin_ticks
+					enemy.pin_shift = (wall.position - enemy.centre()).slide(Vector3.UP)
 					enemy.push_until = -1
 					enemy.lift = 0
 			flight.spent = true
@@ -306,7 +307,12 @@ func _through(flight: Flight, end: Vector3, tick: int) -> void:
 		var high := enemy.global_position + Vector3.UP * (enemy.height - enemy.hurt_radius)
 		var t := QueryWorld.sweep_line(a, end, low, high, radius + enemy.hurt_radius)
 		var zone := enemy.body
-		if enemy.eye.collision_layer:
+		if enemy is BossCore:
+			var part: Dictionary = enemy.sweep(a, end, radius)
+			if part.t <= t and is_finite(part.t):
+				t = part.t
+				zone = part.zone
+		elif enemy.eye.collision_layer:
 			var p := enemy.eye.global_position
 			var eye_t := QueryWorld.sweep_line(a, end, p, p, radius + 0.21)
 			if eye_t <= t and is_finite(eye_t):

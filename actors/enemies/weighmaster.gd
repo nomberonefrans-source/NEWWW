@@ -1,5 +1,5 @@
 class_name Weighmaster
-extends Runner
+extends BossCore
 ## B1 owns the rails, bridge timer, weights and its own attack schedule.
 ## Phase changes wait for the active part of an attack. HP is never gated.
 
@@ -16,14 +16,7 @@ class Weight:
 	var until: int
 	var cover: StaticBody3D
 
-signal opened(glove: bool)
-signal phase_changed(number: int)
-signal landed(point: Vector3)
-
-var deck: Deck
-var phase := 1
 var move := Move.CHANGE
-var exposed_until := -1
 var lock_until := -1
 var bridge_at := -1
 var gust := 1
@@ -34,50 +27,35 @@ var _next_move := 0
 var _rail_dir := 1
 var _last_weight := -1
 var _next_ring := 0
-var _query: QueryWorld
-var _victim: PlayerMotor
+
+func thresholds() -> Array[float]:
+	return [rules.scale_phase_three, rules.scale_phase_two]
+
+func warning_key(tick: int) -> String:
+	if tick < exposed_until:
+		return "VULNERABLE"
+	if busy():
+		return ["GUN_WARN", "DROP_WARN", "TARE_WARN", "WIND_WARN", "VULNERABLE"][move]
+	return ""
+
+func hint(tick: int) -> StringName:
+	if bridge_at > tick:
+		return &"TIP_BRIDGE"
+	return &"TIP_CUP" if tick < 220 else &""
+
+func parry_point(origin: Vector3) -> Vector3:
+	if global_position.distance_to(_victim.global_position) > rules.scale_sweep_radius + 0.3:
+		return Vector3.INF
+	var near := origin + origin.direction_to(centre()) * 1.4
+	return near if _query.clear(centre(), near) else Vector3.INF
+
+func components() -> Array[Area3D]:
+	return [eye, cups[0], cups[1]]
 
 func mount(level: Deck, config: Ruleset, player: PlayerMotor, query: QueryWorld, tick: int) -> void:
-	deck = level
-	rules = config
-	_victim = player
-	_query = query
-	boss = true
-	heavy = true
-	kind = Kind.SCALE
-	hp_max = rules.scale_hp
-	hp = hp_max
-	height = 4.0
-	hurt_radius = 2.0
-	previous = position
-	until = tick + rules.wait_ticks
-	state = State.WAIT
-	parryable = false
-	collision_layer = 0
-	collision_mask = 0
-	$Hull.disabled = true
-	var torso := BoxShape3D.new()
-	torso.size = Vector3(5, 4, 2)
-	$BodyZone/Hull.shape = torso
-	$BodyZone/Hull.position.y = 2.0
-	eye.position = Vector3(0, 2, -1.2)
-	var lens := SphereShape3D.new()
-	lens.radius = 0.87
-	$Facing/Eye/Hull.shape = lens
-	facing.rotation.y = PI
+	_mount_frame(level, config, player, query, tick, Kind.SCALE, config.scale_hp, Vector3(5, 4, 2), 0.87)
 	for sign_: int in [-1, 1]:
-		var cup := Area3D.new()
-		cup.position = Vector3(sign_ * rules.scale_cup_distance, 0.05, -0.6)
-		cup.collision_layer = Layers.HURT
-		cup.collision_mask = 0
-		cup.monitoring = false
-		var hit := CollisionShape3D.new()
-		var shape := SphereShape3D.new()
-		shape.radius = 1.15
-		hit.shape = shape
-		cup.add_child(hit)
-		facing.add_child(cup)
-		cups.append(cup)
+		cups.append(_part(Vector3(sign_ * rules.scale_cup_distance, 0.05, -0.6), 1.15))
 	died.connect(_reset)
 	reset_physics_interpolation()
 

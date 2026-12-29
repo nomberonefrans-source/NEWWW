@@ -70,7 +70,7 @@ func build(room: Deck) -> void:
 			_: _crate(part)
 	_facade()
 	_landmarks()
-	b.finish(deck.free_mode)
+	b.finish(true)
 	_gate()
 	_skyline()
 	_lights()
@@ -429,9 +429,9 @@ func _crane(origin: Vector3, side: int, angle: float) -> void:
 
 func _lights() -> void:
 	var sun := DirectionalLight3D.new()
-	sun.rotation_degrees = Vector3(-46, -32, 0)
-	sun.light_color = main_light.lightened(0.24)
-	sun.light_energy = 1.35 if deck.free_mode else 0.98
+	sun.rotation_degrees = Vector3(-24, 158, 0) if deck.free_mode else Vector3(-19, 58, 0)
+	sun.light_color = Color("ffae65") if deck.free_mode else main_light.lightened(0.21)
+	sun.light_energy = 3.25 if deck.free_mode else 2.05
 	sun.shadow_enabled = deck.free_mode
 	sun.directional_shadow_max_distance = 68.0
 	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
@@ -445,5 +445,5 @@ func _lights() -> void:
 			light.omni_range = 12 if not deck.free_mode else 18
 			light.omni_attenuation = 1.2
 			light.light_color = main_light if (i + side) % 3 else Color("8eddec")
-			light.light_energy = 4.8 if not deck.free_mode else 7.6
+			light.light_energy = 5.2 if not deck.free_mode else 8.9
 			deck.add_child(light)

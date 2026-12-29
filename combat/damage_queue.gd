@@ -42,9 +42,11 @@ func hit(enemy: Runner, amount: float, method: StringName, origin := Vector3.INF
 		if _dedup.has(key):
 			return false
 		_dedup[key] = true
-	var value := roundi(amount * enemy.damage_factor(zone, origin, weapon, tick))
+	var reduction := enemy.rules.seam_factor if enemy.guarded(tick) else 1.0
+	var value := roundi(amount * reduction * enemy.damage_factor(zone, origin, weapon, tick))
 	if value <= 0:
 		return false
+	enemy.hit_by(method, zone, tick)
 	enemy.hit_part(zone, value, tick)
 	if not _hits.has(enemy.id):
 		_hits[enemy.id] = []

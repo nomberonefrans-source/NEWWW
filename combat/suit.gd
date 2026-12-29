@@ -7,6 +7,7 @@ var hp: int
 var grey := 0
 var portions: Array[Dictionary] = []
 var immune_until := -1
+var terrain_until := -1
 
 func _init(config: Ruleset) -> void:
 	rules = config
@@ -16,8 +17,8 @@ func expire(tick: int) -> void:
 	while not portions.is_empty() and tick >= portions[0].expires:
 		grey -= portions.pop_front().amount
 
-func damage(amount: int, tick: int, fall := false) -> int:
-	if hp <= 0 or (not fall and tick < immune_until):
+func damage(amount: int, tick: int, fall := false, terrain := false) -> int:
+	if hp <= 0 or (not fall and tick < (terrain_until if terrain else immune_until)):
 		return 0
 	var loss := mini(hp - int(rules.invincible), amount)
 	hp -= loss
@@ -26,7 +27,10 @@ func damage(amount: int, tick: int, fall := false) -> int:
 		if hp > 0 and earned > 0:
 			portions.append({"amount": earned, "expires": tick + rules.grey_life})
 			grey += earned
-		immune_until = tick + (rules.fall_shield if fall else rules.hurt_shield)
+		if terrain or fall:
+			terrain_until = tick + (rules.fall_shield if fall else rules.terrain_shield)
+		if not terrain or fall:
+			immune_until = tick + (rules.fall_shield if fall else rules.hurt_shield)
 		hurt.emit(loss)
 	return loss
 

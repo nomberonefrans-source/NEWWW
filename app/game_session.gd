@@ -65,6 +65,8 @@ var speed_percent := 100
 var _step_budget := 0
 var cause := 0
 var _incoming := 0
+var _terrain := 0
+var _terrain_kind := 0
 var _heal := 0
 
 func setup(slot: Node3D, world_number: int, previously_opened := false,
@@ -160,9 +162,11 @@ func _hurt(_amount: int) -> void:
 func _hit(enemy: Runner, _amount: int) -> void:
 	cue.emit(&"hit", enemy.centre())
 
-func _kill(enemy: Runner, _method: StringName) -> void:
+func _kill(enemy: Runner, method: StringName) -> void:
+	if method == &"CRUSH" and V.chapter(stage) == "L02":
+		meter.special = true
 	cue.emit(&"wreck", enemy.centre())
-	if enemy.heavy and not enemy.boss:
+	if enemy.heavy and not enemy.boss and not enemy.owner_id:
 		ampoules.append({"point": enemy.centre(), "id": enemy.id, "expires": tick + rules.ampoule_life})
 
 func _effect(event: StringName, point: Vector3) -> void:
@@ -217,6 +221,7 @@ func _aim() -> void:
 
 func _mechanism(zone: Object) -> void:
 	if not room:
+		operation.strike(zone, rules.rivet_damage)
 		return
 	if zone == room.rivet:
 		room.break_rivet()
@@ -225,6 +230,8 @@ func _mechanism(zone: Object) -> void:
 		_reject()
 
 func _lost_footing() -> void:
+	if operation:
+		operation.fall()
 	cause = 0
 	suit.damage(rules.fall_damage, tick, true)
 	if suit.hp == 0:
@@ -266,6 +273,11 @@ func _attack(amount: int, kind: int) -> void:
 		_incoming = amount
 		cause = kind
 
+func hazard(amount: int, kind: int) -> void:
+	if amount > _terrain:
+		_terrain = amount
+		_terrain_kind = kind
+
 func _impact(impact: Dictionary) -> void:
 	var shot: Shot = impact.shot
 	var collider: Object = impact.collider
@@ -276,6 +288,8 @@ func _impact(impact: Dictionary) -> void:
 	elif collider and collider is Area3D:
 		if arena and collider in arena.targets:
 			operation.accept(shot, collider)
+		elif arena and collider.collision_layer & Layers.MECHANISM:
+			operation.strike(collider, shot.damage)
 		else:
 			var method := &"BEAD" if shot.kind == Shot.Kind.RETURNED else &"PARRY"
 			hits.hit(hits.find(collider), shot.damage, method, shot.position - shot.velocity.normalized(), 0, collider)
@@ -291,12 +305,9 @@ func _glove() -> void:
 	var distance := INF
 	for enemy in enemies:
 		var at := enemy.centre()
-		if enemy.boss and enemy.parryable and (enemy.attacking or enemy.pending_hit):
-			# The lever tip, rather than the high torso, comes within arm's reach.
-			at = eye + eye.direction_to(enemy.centre()) * 1.4
-			if enemy.global_position.distance_to(hero.global_position) > rules.scale_sweep_radius + 0.3:
-				continue
-			if not query.clear(enemy.centre(), at):
+		if enemy is BossCore and enemy.parryable and (enemy.attacking or enemy.pending_hit):
+			at = enemy.parry_point(eye)
+			if not at.is_finite():
 				continue
 		if not palm.in_sector(eye, facing, at):
 			continue
@@ -422,6 +433,7 @@ func step(cmd: CommandFrame, dt: float) -> void:
 		restart_requested.emit()
 		return
 	_incoming = 0
+	_terrain = 0
 	_heal = 0
 	# 1–3. Immutable command, clocks, enemy intent, one physical move.
 	hits.begin(tick)
@@ -454,6 +466,10 @@ func step(cmd: CommandFrame, dt: float) -> void:
 	# 7–9. Health first. Recovery never revives. Only a survivor can advance the mission.
 	if _incoming > 0 and tick >= hero.protected_until:
 		suit.damage(roundi(_incoming * rules.received), tick)
+	if _terrain > 0 and suit.damage(roundi(_terrain * rules.received), tick, false, true) > 0:
+		cause = _terrain_kind
+		if stage == "L06C":
+			meter.special = false
 	hits.resolve(not hero.grounded)
 	suit.restore(_heal)
 	_cleanup()

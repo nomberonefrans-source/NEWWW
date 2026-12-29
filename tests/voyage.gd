@@ -29,7 +29,7 @@ func _start() -> void:
 	add_child(game)
 	pilot = Pilot.new(Pilot.Route.DIRECT)
 	var stage := stages[current]
-	if stage.ends_with("A") or stage in ["FREE", "R1"]:
+	if stage.ends_with("A") or stage == "FREE" or V.trials(stage):
 		previous = {}
 	game.setup(self, current + 1, false, stage, previous)
 	game.found.connect(_found)
@@ -70,6 +70,8 @@ func _finish() -> void:
 		_check(game.meter.kills == kills + expected, "machine count")
 		if spec.has("note"):
 			_check(spec.note in notes, "archive unavailable")
+		if key == "R2":
+			_check(key in notes and game.operation.contacts == 3 and game.operation.lane == 1, "three contacts before reward")
 		if key == "R1":
 			_check(key in notes and game.operation.lane == 3 and game.meter.points == 0, "R1 fields")
 	else:

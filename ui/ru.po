@@ -933,7 +933,7 @@ msgstr "Манометр   /   луч"
 msgid "CAUSE_6"
 msgstr "Каток   /   валы"
 
-msgid "CAUSE_7"
+msgid "CAUSE_13"
 msgstr "Весовщик   /   поверка"
 
 msgid "TIP_0"
@@ -957,5 +957,38 @@ msgstr "Манометр фиксирует луч за 0,3 секунды до 
 msgid "TIP_6"
 msgstr "Заведи Каток в колонну. При ударе открывается кабина."
 
-msgid "TIP_7"
+msgid "TIP_13"
 msgstr "Подряд попади в одну чашу. Стреляй в открытый глаз и следи за тенью гири."
+
+msgid "BOSS_13"
+msgstr "Весовщик"
+
+msgid "BOSS_14"
+msgstr "Купальщица"
+
+msgid "CAUSE_7"
+msgstr "Швея"
+
+msgid "CAUSE_8"
+msgstr "Кессон"
+
+msgid "CAUSE_14"
+msgstr "Купальщица"
+
+msgid "TIP_7"
+msgstr "Спрячь связанную машину за стеной или сбей Швею первой."
+
+msgid "TIP_8"
+msgstr "Перепрыгни волну и бей по нижнему клапану."
+
+msgid "TIP_14"
+msgstr "Сбей обе боковые форсунки и стреляй в открывшийся насос."
+
+msgid "OPT_POST"
+msgstr "Постобработка"
+
+msgid "OPT_GRAIN"
+msgstr "Зерно"
+
+msgid "OPT_REFLECT"
+msgstr "Отражения в Forward+"

@@ -13,6 +13,10 @@ extends Resource
 @export var list_limit := 10
 @export var reserve_age := 240
 @export var stall_ticks := 120
+@export var casing_hp := 60
+@export var ladder_misses := 2
+@export var step_misses := 3
+@export var step_radius := 2.75
 
 func valid(room: String) -> bool:
 	return room in decks
@@ -24,7 +28,23 @@ func next(room: String) -> String:
 	return decks[room].get("next", "")
 
 func difficulty(room: String) -> int:
-	return int(decks[room].get("budget", 7))
+	var index := floori((maxi(1, chapter(room).right(2).to_int()) - 1) / 3.0)
+	return int(decks[room].get("budget", 7 + 3 * index))
+
+func grant(room: String) -> int:
+	return int(decks[room].get("grant", 0))
+
+func steps(room: String) -> Array:
+	return decks[room].get("steps", [])
+
+func boss(room: String) -> bool:
+	return decks[room].get("boss", false)
+
+func trial_mission(id: String) -> String:
+	for key: String in decks:
+		if decks[key].get("trial", "") == id:
+			return chapter(key)
+	return ""
 
 func on_entry(room: String) -> Array:
 	return decks[room].get("tools", [])

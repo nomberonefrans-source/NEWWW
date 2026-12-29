@@ -5,12 +5,14 @@ extends RefCounted
 const V := preload("res://data/voyage.tres")
 const MACHINE := preload("res://actors/enemies/runner.tscn")
 const SCALE := preload("res://actors/enemies/weighmaster.gd")
+const DOCK := preload("res://actors/enemies/drydock.gd")
+signal speech(keys: Array)
 var game: GameSession
 var deck: Deck
 var director: EncounterDirector
 var hero: PlayerMotor
 var rules: Ruleset
-var boss: Weighmaster
+var boss: BossCore
 var focus := ""
 var objective := ""
 var done := {}
@@ -24,6 +26,12 @@ var _last_pad := -1
 var _start_wounds := 0
 var _rain_at := -1
 var _seed: int
+var contacts := 0
+var misses := 0
+var spec: Dictionary
+var pickup := ""
+var steps: Array
+var calm := false
 
 func _init(session: GameSession, data: Dictionary) -> void:
 	game = session
@@ -33,15 +41,26 @@ func _init(session: GameSession, data: Dictionary) -> void:
 	_seed = int(data.get("seed", V.free_seed))
 	last_safe = deck.spawn.global_position
 	objective = V.objective(deck.key)
+	spec = V.decks[deck.key]
+	steps = V.steps(deck.key)
+	calm = not deck.free_mode and not deck.trial and spec.waves.is_empty()
+	if V.grant(deck.key):
+		pickup = "W%d" % V.grant(deck.key)
 	for number: int in V.on_entry(deck.key):
 		game.weapon.grant(-rules.swap_ticks, number)
+	if data.get("issued", false) and not pickup.is_empty():
+		game.weapon.grant(-rules.swap_ticks, V.grant(deck.key))
+		used[pickup] = true
+		if deck.key == "L04A":
+			used.HOMES = true
+			used.AIRFLOW = true
+		done[objective] = true
 	if deck.free_mode:
 		game.weapon.equip(2, -rules.swap_ticks)
 	elif int(data.get("slot", 0)) in game.weapon.available:
 		game.weapon.equip(int(data.slot), -rules.swap_ticks)
-	if V.has_hook(deck.key):
-		hero.hook = Grapple.new(rules, game.query, deck.rings, game.enemies)
-		hero.hook.attached.connect(_hook)
+	if V.has_hook(deck.key) or used.has("W3"):
+		_install_hook()
 	director = EncounterDirector.new(deck, hero, game.query, game.enemies, _seed)
 	director.issued.connect(game.register)
 	director.warning.connect(_port)
@@ -53,7 +72,8 @@ func _init(session: GameSession, data: Dictionary) -> void:
 			used[id] = true
 	if deck.trial:
 		game.cleared = true
-		_set_lane()
+		if deck.key != "R2":
+			_set_lane()
 	elif data.get("returned", "") in deck.markers:
 		game.cleared = true
 		director.completed = true
@@ -65,8 +85,18 @@ func _init(session: GameSession, data: Dictionary) -> void:
 		hero.reset_physics_interpolation()
 	elif not deck.free_mode:
 		var health := int(data.get("hp", rules.max_hp))
-		game.suit.hp = rules.max_hp if deck.key == "L03C" else clampi(health, rules.exit_station, rules.max_hp)
+		game.suit.hp = rules.max_hp if V.boss(deck.key) else clampi(health, rules.exit_station, rules.max_hp)
+		if deck.key == "L06C":
+			game.meter.special = true
+		if calm:
+			game.cleared = true
+			director.completed = true
 		station_until = 100 if health < game.suit.hp else 0
+
+func _install_hook() -> void:
+	if not hero.hook:
+		hero.hook = Grapple.new(rules, game.query, deck.rings, game.enemies)
+		hero.hook.attached.connect(_hook)
 
 func _hook(point: Vector3) -> void:
 	game.cue.emit(&"hook", point)
@@ -97,19 +127,23 @@ func _clear() -> void:
 
 func _spawn_boss(tick: int) -> void:
 	var machine := MACHINE.instantiate()
-	machine.set_script(SCALE)
+	machine.set_script(DOCK if deck.key == "L06C" else SCALE)
 	boss = machine
-	boss.position = Deck.p(0, 30, rules.scale_rail_height - 2.0)
+	var at: Vector3 = spec.location
+	boss.position = Deck.p(at.x, at.y, at.z)
 	deck.actors.add_child(boss)
 	boss.mount(deck, rules, hero, game.query, tick)
+	boss.position.y -= boss.height * 0.5
+	boss.reset_physics_interpolation()
 	boss.opened.connect(_expose)
 	boss.landed.connect(_weight)
 	boss.phase_changed.connect(_phase)
+	boss.hazard.connect(game.hazard.bind(boss.kind))
 	game.enemies.append(boss)
 	game.register(boss)
 
 func _expose(glove: bool) -> void:
-	if glove:
+	if glove and deck.key in ["L03C", "L09C"]:
 		game.meter.special = true
 	game.cue.emit(&"reveal", boss.centre())
 
@@ -120,7 +154,9 @@ func _phase(_new_phase: int) -> void:
 	game.cue.emit(&"phase", boss.centre())
 
 func _may_start() -> bool:
-	if objective == "W2" or objective == "BADGE":
+	if not pickup.is_empty():
+		return used.has(pickup)
+	if objective == "BADGE":
 		return used.has(objective)
 	return true
 
@@ -183,7 +219,7 @@ func plan(cmd: CommandFrame) -> void:
 	_project(tick)
 	if game.cleared or deck.trial:
 		return
-	if deck.key == "L03C":
+	if V.boss(deck.key):
 		if not boss:
 			_spawn_boss(tick)
 		boss.decide(tick, hero, game.query)
@@ -194,12 +230,31 @@ func plan(cmd: CommandFrame) -> void:
 	director.decide(tick)
 	_rain(tick)
 
+func can_use(code: String) -> bool:
+	if used.has(code) and code != "PHOTO":
+		return false
+	if code.begins_with("Z"):
+		return true
+	if code.begins_with("R"):
+		return deck.opened
+	if code == "PHOTO":
+		return done.has("FLOW")
+	if code == "W3":
+		return used.has("HOMES") and used.has("AIRFLOW")
+	return game.cleared or code == pickup or code == "BADGE"
+
+func current_step() -> String:
+	for item: String in steps:
+		if not used.has(item):
+			return item
+	return ""
+
 func _scan() -> String:
 	var origin := hero.camera.global_position
 	var best := 0.62
 	var selected := ""
 	for code: String in deck.markers:
-		if used.has(code) or (code not in ["W2", "BADGE"] and not game.cleared and not code.begins_with("Z")):
+		if not can_use(code):
 			continue
 		var point: Vector3 = deck.markers[code]
 		if point.distance_to(origin) > rules.use_distance or not game.query.clear(origin, point):
@@ -216,24 +271,90 @@ func _interact(code: String) -> void:
 		if deck.opened:
 			game.travel.emit(code)
 		return
+	if code == "PHOTO":
+		if used.has(code): used.erase(code)
+		else: used[code] = true
+		game.cue.emit(&"engage", point)
+		return
 	used[code] = true
 	if code.begins_with("Z"):
 		game.found.emit(code)
 		game.cue.emit(&"note", point)
 		return
-	if code == "W2":
-		game.weapon.grant(game.tick, 2)
+	if code == pickup:
+		game.weapon.grant(game.tick, V.grant(deck.key))
+		if code == "W3":
+			_install_hook()
 		game.cue.emit(&"pickup", point)
 	else:
 		game.cue.emit(&"engage", point)
-	if code.begins_with("PIN"):
+	if code in ["HOMES", "AIRFLOW"]:
+		speech.emit(["BRAM_EMPTY" if code == "HOMES" else "BRAM_AIR"])
+		if used.has("HOMES") and used.has("AIRFLOW"):
+			speech.emit(["IVA_LEAK", "TIM_TEA"])
+	if code in steps:
+		if current_step().is_empty():
+			done[objective] = true
+	elif code.begins_with("PIN"):
 		if used.has("PIN_L") and used.has("PIN_R"):
 			done["PIN"] = true
 	else:
 		done[code] = true
 
+func fall() -> void:
+	misses += 1
+	if deck.key == "L04A" and misses >= V.ladder_misses:
+		deck.deploy(true)
+
+func _dry_steps(cmd: CommandFrame) -> void:
+	if not deck.deployed and misses >= V.step_misses and cmd.tapped(&"use"):
+		deck.deploy(true)
+	if not hero.grounded:
+		return
+	if hero.position.y < 0.5 and -hero.position.z < 35.0:
+		fall()
+		hero.hook.release(game.tick)
+		hero.warp(last_safe)
+		game.cue.emit(&"fall", last_safe)
+		return
+	if contacts >= deck.contacts.size():
+		return
+	var point := deck.contacts[contacts]
+	if absf(hero.position.y - point.y) <= 0.1 and hero.position.distance_to(point) < V.step_radius:
+		last_safe = point
+		contacts += 1
+		game.cue.emit(&"engage", point)
+		if contacts == deck.contacts.size():
+			_set_lane()
+
+func strike(zone: Object, amount: int) -> void:
+	for id: String in deck.destructibles:
+		var part: Dictionary = deck.destructibles[id]
+		if part.zone != zone or not part.hp:
+			continue
+		part.hp = maxi(0, int(part.hp) - amount)
+		game.cue.emit(&"hit", part.zone.position)
+		if part.hp == 0:
+			part.zone.collision_layer = 0
+			part.zone.visible = false
+			game.cue.emit(&"lock", part.zone.position)
+			done[id] = true
+		return
+
+func _support() -> void:
+	for enemy in game.enemies:
+		if enemy.kind != Runner.Kind.ROLLER or enemy.state != Runner.State.RECOVER or not enemy.is_on_wall():
+			continue
+		if absf(enemy.position.x) < 3.35 and absf(enemy.position.z + 18) < 3.35:
+			strike(deck.destructibles.CASING.zone, V.casing_hp)
+			game.meter.special = true
+
 func update(cmd: CommandFrame) -> void:
-	if hero.grounded and hero.global_position.y > -0.1:
+	if deck.key == "L04B" and not done.has("CASING"):
+		_support()
+	if deck.key == "R2":
+		_dry_steps(cmd)
+	elif hero.grounded and hero.global_position.y > -0.1:
 		var pos := hero.global_position
 		if not (deck.bridge and absf(pos.x) < 7.2 and pos.z < -10 and pos.z > -22):
 			last_safe = pos

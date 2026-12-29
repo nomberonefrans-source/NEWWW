@@ -314,7 +314,68 @@ extends Resource
 @export var scale_phase_two := 0.6
 @export var scale_phase_three := 0.25
 
+@export_group("Seamstress")
+@export var seam_hp := 90
+@export var seam_speed := 5.0
+@export var seam_radius := 9.0
+@export var seam_windup := 48
+@export var seam_interval := 360
+@export var seam_life := 240
+@export var seam_occlusion := 12
+@export var seam_factor := 0.5
+@export var seam_solo_windup := 36
+@export var seam_solo_interval := 120
+@export var seam_solo_speed := 16.0
+@export var seam_solo_damage := 14
+@export var seam_solo_range := 22.0
+
+@export_group("Caisson")
+@export var caisson_hp := 310
+@export var caisson_speed := 3.0
+@export var caisson_windup := 57
+@export var caisson_interval := 222
+@export var caisson_open := 42
+@export var caisson_limit := 13.0
+@export var caisson_wave := 11.0
+@export var caisson_height := 0.65
+@export var caisson_damage := 24
+@export var caisson_armour := 0.5
+@export var caisson_radius := 0.85
+@export var caisson_size := 2.6
+
+@export_group("Drydock")
+@export var dock_hp := 2100
+@export var dock_outer := 0.65
+@export var dock_pump := 1.5
+@export var dock_nozzle_hp := 90
+@export var dock_nozzle_offset := 4.2
+@export var dock_nozzle_radius := 1.1
+@export var dock_open := 240
+@export var dock_final_open := 150
+@export var dock_recover := 60
+@export var dock_wash_warn := 84
+@export var dock_wash_ticks := 192
+@export var dock_wash_shot := 102
+@export var dock_wash_height := 1.0
+@export var dock_wash_damage := 12
+@export var dock_comb_warn := 48
+@export var dock_comb_damage := 10
+@export var dock_comb_speed := 16.0
+@export var dock_comb_gap := 9
+@export var dock_spin_warn := 69
+@export var dock_spin_speed := 8.0
+@export var dock_spin_half := 1.0
+@export var dock_spin_lane := 5.0
+@export var dock_spin_damage := 25
+@export var dock_double_rest := 48
+@export var dock_bite_warn := 39
+@export var dock_bite_damage := 24
+@export var dock_bite_range := 2.8
+@export var dock_phase_two := 0.65
+@export var dock_phase_three := 0.30
+
 @export_group("Supply")
+@export var terrain_shield := 36
 @export var ampoule_amount := 12
 @export var ampoule_range := 3.0
 @export var ampoule_life := 480
@@ -337,10 +398,11 @@ func tune(mode: String) -> void:
 		line_life = raid_line_life
 		for key in ["runner_windup", "gunner_windup", "gull_windup", "shield_windup",
 				"gauge_windup", "roller_windup", "scale_gun_warn", "scale_drop_warn",
-				"scale_sweep_warn", "scale_gust_warn"]:
+				"scale_sweep_warn", "scale_gust_warn", "caisson_windup", "seam_windup", "seam_solo_windup",
+				"dock_wash_warn", "dock_comb_warn", "dock_spin_warn", "dock_bite_warn"]:
 			set(key, ceili(get(key) * raid_warning))
 	elif mode == "STORM":
 		received = storm_damage
 		for key in ["runner_interval", "gunner_interval", "gull_interval", "shield_interval",
-				"gauge_interval", "roller_interval", "scale_recover"]:
+				"gauge_interval", "roller_interval", "scale_recover", "caisson_interval", "seam_interval", "seam_solo_interval", "dock_recover"]:
 			set(key, maxi(18, ceili(get(key) * storm_interval)))

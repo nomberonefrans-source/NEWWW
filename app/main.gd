@@ -7,6 +7,7 @@ const Page := PauseSheet.Page
 @export var boot_to_menu := true
 @onready var game: GameSession = $GameSession
 @onready var slot: Node3D = $WorldSlot
+@onready var lens: ColorRect = $Interface/Lens
 @onready var hud: Visor = $Interface/Visor
 @onready var sheet: PauseSheet = $Transition/PauseSheet
 @onready var sounds: Foley = $Foley
@@ -18,6 +19,7 @@ var machines: Machinery
 var rigs: RigArt
 var instruments: Instruments
 var effects: CombatView
+var helm: Helm
 var generation := 0
 var checkpoint := {}
 var trial_origin := {}
@@ -73,10 +75,13 @@ func _start(id := "L01A", entry: Dictionary = {}, page := Page.GAME) -> void:
 	options.apply(game)
 	instruments = Instruments.new()
 	instruments.build(game.hero)
+	helm = Helm.new()
+	helm.build(game)
 	effects = CombatView.new()
 	effects.build(game)
 	guide = LessonGuide.new()
 	guide.attach(game)
+	lens.attach(game, options)
 	hud.attach(game, guide)
 	sounds.attach(game)
 	game.updated.connect(_present)
@@ -107,6 +112,8 @@ func _present() -> void:
 		rigs.sync()
 	effects.sync()
 	guide.advance()
+	lens.sync(guide)
+	helm.sync(options)
 	hud.issue = profile.status if options.saved else "SETTINGS_IO"
 	hud.queue_redraw()
 	var hero := game.hero
@@ -128,6 +135,7 @@ func _open(page: PauseSheet.Page) -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if blocked else Input.MOUSE_MODE_CAPTURED
 	get_tree().paused = blocked
 	hud.visible = not blocked
+	lens.visible = not blocked and options.values.POST
 	hud.issue = profile.status if options.saved else "SETTINGS_IO"
 	sheet.display(page, game, guide)
 
@@ -142,7 +150,8 @@ func _story_state(include_progress: bool) -> Dictionary:
 	snapshot["deaths"] = game.meter.deaths
 	var hp: int = game.suit.hp if include_progress else int(checkpoint.get("hp", game.rules.max_hp))
 	return {"meter": snapshot, "hp": hp, "assisted": game.assisted, "mode": game.difficulty,
-		"returned": checkpoint.get("returned", ""), "slot": game.weapon.slot}
+		"returned": "" if include_progress else checkpoint.get("returned", ""), "slot": game.weapon.slot,
+		"issued": not include_progress and V.grant(game.stage) in game.weapon.available}
 
 func _stash() -> void:
 	if not _active or _pending or game.finished or _replay or game.tick == 0:
@@ -246,7 +255,7 @@ func _go_map(id: String) -> void:
 		return
 	if id.begins_with("L") and V.chapter(id) not in profile.data.unlocked:
 		return
-	if V.trials(id) and id not in profile.data.brakes:
+	if V.trials(id) and not profile.trial_available(id):
 		return
 	_stash()
 	_remember_trial = false
@@ -263,6 +272,8 @@ func _journal() -> void:
 
 func _settings() -> void:
 	options.apply(game)
+	lens.configure()
+	helm.sync(options)
 	hud.queue_redraw()
 	sheet.refresh()
 

@@ -4,6 +4,7 @@ extends RefCounted
 ## the queue, pending warnings and roster have emptied in the same tick.
 
 const V := preload("res://data/voyage.tres")
+const SPECIAL := preload("res://actors/enemies/specialist.gd")
 const MACHINE := preload("res://actors/enemies/runner.tscn")
 
 signal warning(point: Vector3)
@@ -76,11 +77,11 @@ func _free_wave(number: int) -> void:
 		left -= V.costs[Runner.Kind.GULL] + V.costs[Runner.Kind.SHIELD]
 	var kinds := [1, 1, 1, 2, 2, 2, 3, 4]
 	if number > 3:
-		kinds.append_array([5, 6])
+		kinds.append_array([5, 6, 7, 8])
 	while left > 0:
 		var options: Array[int] = []
 		for kind: int in kinds:
-			if V.costs[kind] <= left and (kind != 6 or requests.back() != 6):
+			if V.costs[kind] <= left and (kind not in [6, 8, 11, 12] or requests.back() != kind):
 				options.append(kind)
 		var choice := options[_random.randi_range(0, options.size() - 1)]
 		requests.append(choice)
@@ -114,8 +115,12 @@ func _free(point: Vector3, kind: int) -> bool:
 		if enemy.global_position.distance_to(point) < 2.0:
 			return false
 	var tall := kind == Runner.Kind.ROLLER
+	_capsule.radius = rules.runner_radius
 	_capsule.height = rules.roller_height if tall else rules.runner_height
 	_capsule.radius = rules.roller_radius if tall else rules.runner_radius
+	if kind == Runner.Kind.CAISSON:
+		_capsule.height = rules.caisson_size
+		_capsule.radius = rules.caisson_radius
 	var probe := PhysicsShapeQueryParameters3D.new()
 	probe.shape = _capsule
 	probe.collision_mask = Layers.HERO_MOVE
@@ -149,6 +154,17 @@ func _port(kind: int, fallback: bool) -> Vector3:
 			distance = gap
 	return best
 
+func _already_queued(kind: int) -> bool:
+	if kind not in [Runner.Kind.SEAM, Runner.Kind.NEST]:
+		return false
+	for active in roster:
+		if active.kind == kind:
+			return true
+	for order in warnings:
+		if order.kind == kind:
+			return true
+	return false
+
 func _issue(tick: int) -> void:
 	if requests.is_empty() or roster.size() + warnings.size() >= V.list_limit:
 		return
@@ -157,7 +173,7 @@ func _issue(tick: int) -> void:
 	var count := 1 if age >= V.reserve_age else requests.size()
 	for i in range(count):
 		var kind := requests[i]
-		if V.costs[kind] > allowed:
+		if V.costs[kind] > allowed or _already_queued(kind):
 			continue
 		var fallback := age >= V.stall_ticks
 		var point := _port(kind, fallback)
@@ -194,6 +210,9 @@ func _deploy(index: int, tick: int) -> void:
 	var behind := hero.camera.global_position.direction_to(point).dot(-hero.camera.global_basis.z) < 0.0
 	if not enemy:
 		enemy = MACHINE.instantiate()
+		if kind >= Runner.Kind.SEAM:
+			enemy.set_script(SPECIAL)
+			enemy.allies = roster
 		enemy.position = point
 		deck.actors.add_child(enemy)
 		enemy.setup(rules, tick, INF, kind, _next_id)
@@ -257,6 +276,8 @@ func _rescue(enemy: Runner, tick: int) -> bool:
 	var point := _port(enemy.kind, true)
 	if not point.is_finite():
 		return false
+	if enemy is Specialist:
+		enemy.disconnect_beam()
 	enemy.visible = false
 	enemy.collision_layer = 0
 	enemy.body.collision_layer = 0
@@ -275,7 +296,7 @@ func decide(tick: int) -> void:
 		if enemy.busy():
 			if enemy.ranged:
 				guns -= 1
-				if enemy.kind == Runner.Kind.GAUGE:
+				if enemy.kind in [Runner.Kind.GAUGE, Runner.Kind.CAISSON, Runner.Kind.ORGAN]:
 					gauge -= 1
 			else:
 				melee -= 1
@@ -283,7 +304,7 @@ func decide(tick: int) -> void:
 		if _rescue(enemy, tick):
 			continue
 		enemy.has_ticket = guns > 0 if enemy.ranged else melee > 0
-		if enemy.kind == Runner.Kind.GAUGE and gauge <= 0:
+		if enemy.kind in [Runner.Kind.GAUGE, Runner.Kind.CAISSON, Runner.Kind.ORGAN] and gauge <= 0:
 			enemy.has_ticket = false
 		if not enemy.parryable and not enemy.ranged and tick + enemy.windup < _ram_at + 30:
 			enemy.has_ticket = false
@@ -295,7 +316,7 @@ func decide(tick: int) -> void:
 		if enemy.launched_at == tick:
 			if enemy.ranged:
 				guns -= 1
-				if enemy.kind == Runner.Kind.GAUGE:
+				if enemy.kind in [Runner.Kind.GAUGE, Runner.Kind.CAISSON, Runner.Kind.ORGAN]:
 					gauge -= 1
 			else:
 				melee -= 1

@@ -133,13 +133,13 @@ func display(which: Page, game: GameSession, help: LessonGuide, selection := 0) 
 			for id: StringName in [&"VIDEO", &"AUDIO", &"ASSISTS", &"DEFAULTS", &"BACK"]:
 				_button(id)
 		Page.VIDEO:
-			_preferences(["FOV", "VSYNC", "FPS_CAP", "STATS", "SHADOWS", "UI_SCALE", "SWAY", "FLASH", "SUBS", "SUB_BG"])
+			_preferences(["FOV", "VSYNC", "FPS_CAP", "STATS", "SHADOWS", "REFLECT", "POST", "GRAIN", "SWAY", "FLASH", "UI_SCALE"])
 			_button(&"BACK")
 		Page.AUDIO:
 			_preferences(GameOptions.BUSES)
 			_button(&"BACK")
 		Page.ASSISTS:
-			_preferences(["SPEED", "PARRY_PLUS", "IMMORTAL", "AUTO_F"])
+			_preferences(["SPEED", "PARRY_PLUS", "IMMORTAL", "AUTO_F", "SUBS", "SUB_BG"])
 			_button(&"BACK")
 		Page.CREDITS: _button(&"BACK")
 	_layout()

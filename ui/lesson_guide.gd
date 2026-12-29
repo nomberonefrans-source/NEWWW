@@ -216,10 +216,8 @@ func _mission() -> void:
 				action = &"DO_PARRY"
 				button = router.binding(&"palm")
 		if op.boss:
-			action = &"TIP_CUP" if t < 220 else &""
-			if op.boss.bridge_at > t:
-				action = &"TIP_BRIDGE"
-			_prompt(2, &"GOAL_BOSS", action, Vector3.INF, button)
+			action = op.boss.hint(t)
+			_prompt(2, StringName("BOSS_%d" % op.boss.kind), action, Vector3.INF, button)
 		else:
 			_prompt(2, &"GOAL_COMBAT", action, target, button)
 		return

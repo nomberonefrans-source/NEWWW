@@ -2,6 +2,9 @@ class_name Assembly
 extends RefCounted
 ## Batches primitive parts by shape and finish, keeping separate pivots for moving pieces.
 
+const STEEL_SHADER := preload("res://levels/finish/enamel.gdshader")
+const PATINA := preload("res://levels/finish/patina.png")
+static var _materials := {}
 const FONT := preload("res://third_party/fonts/RussoOne-Regular.ttf")
 const INK := Color("10202b")
 const DARK := Color("08141f")
@@ -77,6 +80,24 @@ func sign_text(key: String, at: Vector3, size: float, color: Color, rot := Vecto
 	root.add_child(label)
 	return label
 
+static func _material(key: int) -> Material:
+	if _materials.has(key):
+		return _materials[key]
+	if key >= 3:
+		var glow := StandardMaterial3D.new()
+		glow.vertex_color_use_as_albedo = true
+		glow.vertex_color_is_srgb = true
+		glow.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		glow.albedo_color = Color(1.78, 1.78, 1.78)
+		_materials[key] = glow
+	else:
+		var metal := ShaderMaterial.new()
+		metal.shader = STEEL_SHADER
+		metal.set_shader_parameter("stock", key)
+		metal.set_shader_parameter("patina", PATINA)
+		_materials[key] = metal
+	return _materials[key]
+
 func finish(cast := false) -> void:
 	for key: int in _batches:
 		var mesh: PrimitiveMesh
@@ -93,15 +114,7 @@ func finish(cast := false) -> void:
 				sphere.radial_segments = 16
 				sphere.rings = 8
 				mesh = sphere
-		var material := StandardMaterial3D.new()
-		material.vertex_color_use_as_albedo = true
-		material.vertex_color_is_srgb = true
-		material.roughness = 0.64
-		material.metallic = 0.16
-		if key >= 3:
-			material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-			material.albedo_color = Color(1.6, 1.6, 1.6)
-		mesh.material = material
+		mesh.material = _material(key)
 		var parts: Array = _batches[key]
 		var batch := MultiMesh.new()
 		batch.transform_format = MultiMesh.TRANSFORM_3D

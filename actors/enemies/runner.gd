@@ -4,7 +4,8 @@ extends CharacterBody3D
 ## before decide(). Only step() moves the hull, including pulls and knockback.
 
 enum State { WAIT, APPROACH, WINDUP, LUNGE, SKID, STUN, DEAD, SALVO, RECOVER }
-enum Kind { NONE, SKATE, SIGNAL, GULL, SHIELD, GAUGE, ROLLER, SCALE }
+enum Kind { NONE, SKATE, SIGNAL, GULL, SHIELD, GAUGE, ROLLER, SEAM, CAISSON,
+		COMPASS, NEST, COLLECTOR, ORGAN, SCALE, DRYDOCK, CRANE, BRAM }
 signal announced
 signal struck(amount: int)
 signal died
@@ -61,6 +62,9 @@ var push := Vector3.ZERO
 var pull := Vector3.ZERO
 var slammed_wall := false
 var stuck := 0
+var owner_id := 0
+var guard: Runner
+var pin_shift := Vector3.ZERO
 var _fire_at := -1
 var _turn := 1
 
@@ -153,6 +157,12 @@ func shoved(direction: Vector3, tick: int) -> void:
 	lift = push.y
 	push.y = 0
 	pin_until = -1
+
+func guarded(tick: int) -> bool:
+	return is_instance_valid(guard) and guard.hp > 0 and guard.visible and guard.silent_until <= tick
+
+func hit_by(_method: StringName, _zone: Object, _tick: int) -> void:
+	pass
 
 func damage_factor(zone: Object, at: Vector3, weapon: int, tick: int) -> float:
 	if kind == Kind.SHIELD and tick >= drilled_until and at.is_finite():
@@ -326,7 +336,7 @@ func _move(tick: int, dt: float) -> float:
 		travel = minf(remaining / dt, travel)
 	if tick < slow_until:
 		travel *= rules.slow_factor
-	var flying := kind == Kind.GULL and state not in [State.RECOVER, State.STUN]
+	var flying := kind in [Kind.GULL, Kind.NEST] and state not in [State.RECOVER, State.STUN]
 	velocity = course * travel
 	if not flying:
 		lift -= rules.gravity * dt
@@ -352,8 +362,12 @@ func step(tick: int, dt: float, hero: PlayerMotor, motion: PlayerMotor.Motion) -
 		return
 	previous = global_position
 	if tick < pin_until:
+		if not pin_shift.is_zero_approx():
+			move_and_collide(pin_shift)
+			pin_shift = Vector3.ZERO
 		pull = Vector3.ZERO
 		return
+	pin_shift = Vector3.ZERO
 	collision_mask = Layers.WORLD | Layers.MACHINE
 	if hero.dash_left == 0 and not motion.dash_finished:
 		collision_mask |= Layers.HERO

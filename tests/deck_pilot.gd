@@ -46,6 +46,16 @@ func _fight(frame: CommandFrame, game: GameSession) -> void:
 		return
 	_quiet = 0
 	var point := machine.centre()
+	if machine is Drydock:
+		var pump: Drydock = machine
+		if pump.exposed_until > game.tick:
+			point = pump.eye.global_position
+		else:
+			point = pump.nozzles[0 if pump.seals[0] > 0 else 1].global_position
+		var away := 15 if (game.tick / 130.0 as int) % 2 == 0 else -15
+		_walk_to(frame, game, Deck.p(away, 5), point)
+		frame.held[&"fire"] = true
+		return
 	if machine is Weighmaster:
 		var boss: Weighmaster = machine
 		if boss.exposed_until > game.tick:
@@ -129,8 +139,10 @@ func command(game: GameSession) -> CommandFrame:
 	var op := game.operation
 	var deck := game.arena
 	var h := game.hero
-	if game.stage == "L02A" and not op.used.has("W2"):
-		_interact(frame, game, "W2")
+	if game.stage == "L04A" and not op.current_step().is_empty():
+		_interact(frame, game, op.current_step())
+	elif not op.pickup.is_empty() and not op.used.has(op.pickup):
+		_interact(frame, game, op.pickup)
 	elif game.stage == "L03A" and not op.used.has("BADGE"):
 		_interact(frame, game, "BADGE")
 	elif not game.cleared:
@@ -145,16 +157,63 @@ func command(game: GameSession) -> CommandFrame:
 		_route(frame, game, [Deck.p(-8, 30), Deck.p(8, 30), Deck.p(8, 21.2, 3)], "PIN_R")
 	elif logs and game.stage == "L03B" and not op.used.has("Z03"):
 		_route(frame, game, [Deck.p(8, 17, 3), Deck.p(13, 17, 3)], "Z03")
+	elif game.stage == "L04A" and h.position.z > -22.5:
+		frame.look = _look(h, deck.rings[0])
+		frame.held[&"hook"] = true
+		frame.move = Vector2.UP
+	elif game.stage == "L04B" and not op.done.has("CASING"):
+		frame.pressed[&"slot_1"] = true
+		frame.look = _look(h, deck.destructibles.CASING.zone.global_position)
+		frame.held[&"fire"] = true
+	elif logs and game.stage == "L04C" and not op.used.has("Z04"):
+		_route(frame, game, [Deck.p(-14.5, 3), Deck.p(-14.5, 16), Deck.p(-14.5, 25, 4)], "Z04")
+	elif game.stage == "L05C" and not op.current_step().is_empty():
+		var id := op.current_step()
+		var way: Array = [Deck.p(8, 5)] if id == "VALVE_2" else []
+		_route(frame, game, way, id)
+	elif logs and game.stage == "L05C" and not op.used.has("Z05"):
+		_route(frame, game, [Deck.p(-6, 28), Deck.p(-6, 21.5)], "Z05")
+	elif logs and game.stage == "L06C" and not op.used.has("Z06"):
+		_route(frame, game, [Deck.p(0, 1), Deck.p(-16.5, 0.55), Deck.p(-16.5, 8, 3), Deck.p(-16.5, 25, 3)], "Z06")
+	elif game.stage == "R2" and op.contacts < 3:
+		_trial_climb(frame, game)
 	elif not deck.opened:
 		if op.objective in ["BRAKE", "TRIAL"]:
 			_lane(frame, game)
-		elif op.objective == "PIPE":
-			_interact(frame, game, "PIPE")
+		elif op.objective in deck.markers:
+			_interact(frame, game, op.objective)
 	else:
 		var at := Deck.p(0, deck.depth + 2)
+		if game.stage == "L04B" and h.position.z > -22:
+			at = Deck.p(6, 25)
 		if game.stage == "L03C" and h.position.z > -11.0 and absf(h.position.x) > 1.0:
 			at = Deck.p(0, 8)
 		if absf(h.position.x) > 1.0 and h.position.z < -deck.depth + 2:
 			at = Deck.p(0, deck.depth - 2)
 		_walk_to(frame, game, at)
 	return frame
+
+func _trial_climb(frame: CommandFrame, game: GameSession) -> void:
+	var op := game.operation
+	var hero := game.hero
+	var point := game.arena.contacts[op.contacts]
+	var t := game.tick
+	var ring := game.arena.rings[mini(1, op.contacts)]
+	if op.misses >= 3:
+		frame.pressed[&"use"] = true
+	if op.contacts == 0 and (hero.hook.moving or hero.position.z > -10):
+		frame.look = _look(hero, ring)
+		frame.held[&"hook"] = true
+	else:
+		_walk_to(frame, game, point)
+		if op.contacts == 1 and hero.grounded:
+			frame.pressed[&"jump"] = true
+			_phase("air_dash", t)
+		if op.contacts == 1 and phase == "air_dash" and t - phase_tick == 17:
+			frame.pressed[&"dash"] = true
+		if op.contacts == 2 and (hero.hook.moving or hero.position.z > -28):
+			frame.move = Vector2.ZERO
+			frame.look = _look(hero, ring)
+			frame.held[&"hook"] = true
+		if (point - hero.position).slide(Vector3.UP).length() < 0.9 and hero.position.y > point.y + 1.6:
+			frame.pressed[&"slide"] = true

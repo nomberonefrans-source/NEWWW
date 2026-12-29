@@ -6,6 +6,7 @@ const SHELL := Color("aa3429")
 const BRASS := Color("ca8a46")
 const FORGE := Color("471e23")
 var machine: Runner
+var special: SpecialArt
 var blades: Array[Node3D] = []
 var brackets: Node3D
 var eye_cover: Node3D
@@ -30,6 +31,10 @@ func build(enemy: Runner) -> void:
 		Runner.Kind.GAUGE: _gauge(b)
 		Runner.Kind.ROLLER: _roller(b)
 		Runner.Kind.SCALE: _scales(b, machine)
+		_:
+			if machine is Specialist:
+				special = SpecialArt.new()
+				special.build(machine, b)
 	b.finish()
 	_status()
 	machine.reset_physics_interpolation()
@@ -49,7 +54,7 @@ func _status() -> void:
 	if machine.kind != Runner.Kind.SKATE:
 		alarm = A.pivot(machine.facing, "Warning", Vector3(0, machine.height + 0.43, 0))
 		b = A.new(alarm)
-		if machine.kind == Runner.Kind.SIGNAL:
+		if machine.kind in [Runner.Kind.SIGNAL, Runner.Kind.SEAM]:
 			b.arc(Vector3.ZERO, 0.32, 0.082, 0.081, A.WARM, true, 0.43, 16)
 		elif machine.parryable:
 			for sign_: int in [-1, 1]:
@@ -295,6 +300,8 @@ func sync(tick: int) -> void:
 	var fraction := 0.0
 	if warning:
 		fraction = 1.0 - float(machine.until - tick) / maxi(1, machine.windup)
+	if special:
+		special.sync(tick, fraction)
 	brine.visible = tick < machine.wet_until
 	brine.rotation.y = tick * 0.09
 	spike.visible = tick < machine.pin_until or tick < machine.anchor_until

@@ -17,6 +17,7 @@ const CHOICES := {
 	"PARRY_PLUS": [false, true], "IMMORTAL": [false, true], "AUTO_F": [false, true],
 	"MODE": MODES, "SHADOWS": [true, false], "STATS": [false, true],
 	"SUB_BG": [100, 75, 50, 25, 0],
+	"POST": [true, false], "GRAIN": [true, false], "REFLECT": [true, false],
 }
 const GAIN := [100, 80, 60, 40, 20, 0]
 var values := {}
@@ -94,7 +95,3 @@ func apply(session: GameSession) -> void:
 	session.assisted = session.assisted or assisted()
 	session.speed_percent = values.SPEED
 	session.hero.camera.fov = rad_to_deg(2.0 * atan(tan(deg_to_rad(rules.horizontal_fov * 0.5)) * 9.0 / 16.0))
-	if session.arena and session.arena.free_mode:
-		for node in session.arena.get_children():
-			if node is DirectionalLight3D:
-				node.shadow_enabled = values.SHADOWS

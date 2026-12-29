@@ -19,9 +19,13 @@ var options: GameOptions
 var view: Vector2
 var zoom := 1.0
 var issue := ""
+var _headline := ""
+var _goal_until := 0
 
 func attach(session: GameSession, help: LessonGuide) -> void:
 	game = session
+	_headline = ""
+	_goal_until = 0
 	guide = help
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -31,36 +35,50 @@ func _rect(x: float, y: float, w: float, h: float, tint: Color) -> void:
 	draw_rect(Rect2(x, y, w, h), tint)
 
 func _type(text: String, x: float, y: float, px: int, tint := WHITE, font: Font = BODY) -> void:
-	draw_string(font, Vector2(x, y).round(), text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, tint)
+	var pos := Vector2(x, y).round()
+	draw_string_outline(font, pos + Vector2.DOWN, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, 4 if px >= 24 else 3, Color(INK, 0.78 * tint.a))
+	draw_string(font, pos, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, tint)
 
 func _width(text: String, px: int, font: Font = BODY) -> float:
 	return ceilf(font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, px).x)
 
-func _plate(x: float, y: float, width: float, height: float, accent: Color) -> void:
-	draw_colored_polygon(PackedVector2Array([Vector2(x, y), Vector2(x + width, y),
-		Vector2(x + width, y + height - 10), Vector2(x + width - 10, y + height), Vector2(x, y + height)]), DARK)
-	_rect(x, y, 3, height, accent)
+# Feather the two sides of a strip of tinted glass. This leaves the scene
+# visible on both sides even when the player scales up the text.
+func _shade(x: float, y: float, w: float, h: float, opacity: float, fade: float = 32.0) -> void:
+	if opacity <= 0:
+		return
+	var cold := Color(INK, opacity)
+	var blank := Color(INK, 0)
+	_rect(x, y, w, h, cold)
+	for side: int in [-1, 1]:
+		var edge := x if side < 0 else x + w
+		var end := edge + fade * side
+		draw_polygon(PackedVector2Array([Vector2(edge, y), Vector2(edge, y + h),
+				Vector2(end, y + h), Vector2(end, y)]), PackedColorArray([cold, cold, blank, blank]))
 
-func _capsule(text: String, y: float, tint: Color, key := "", px := 18, speech := false) -> void:
+func _caption(text: String, y: float, tint: Color, key := "", px := 18, speech := false) -> void:
 	if text.is_empty():
 		return
 	var label := tr(text)
-	var limit := view.x - (540 if y > view.y - 112 else 40)
-	if speech:
-		limit = view.x - 64
-		if _width(label, px) + 32 > view.x - 520:
-			y = view.y - 199
-	while px > 13 and _width(label, px) + _width(key, px) + 55 > limit:
+	var limit := view.x - 80.0
+	if y > view.y - 118:
+		limit = maxf(205, view.x - 592)
+		if _width(label, px) + 45 > limit:
+			y = view.y - 205
+			limit = view.x - 100
+	while px > 13 and _width(label, px) + _width(key, px) + 48 > limit:
 		px -= 1
-	var key_w := _width(key, px - 2, TITLE) + 22.0 if not key.is_empty() else 0.0
-	var width := _width(label, px) + 32 + key_w
+	var key_w := _width(key, px - 3, TITLE) + 32.0 if not key.is_empty() else 0.0
+	var width := _width(label, px) + key_w
 	var left := center.x - width * 0.5
-	var bg := Color(INK, options.values.SUB_BG / 100.0) if speech and options else INK
-	_rect(left, y, width, 39, bg)
+	var opacity: float = options.values.SUB_BG / 100.0 if speech and options else 0.71
+	_shade(left - 6, y, width + 12, 33, opacity)
 	if key_w > 0:
-		_rect(left + 8, y + 7, key_w - 6, 25, TEAL)
-		_type(key, left + 16, y + 25, px - 2, INK, TITLE)
-	_type(label, left + 16 + key_w, y + 26, px, tint)
+		var cap := key_w - 10
+		_rect(left, y + 5, cap, 24, Color("456369"))
+		_rect(left, y + 4, cap, 21, WARM)
+		draw_string(TITLE, Vector2(left + 11, y + 20).round(), key, HORIZONTAL_ALIGNMENT_LEFT, -1, px - 3, INK)
+	_type(label, left + key_w, y + 23, px, tint)
 
 func _draw() -> void:
 	if not is_instance_valid(game) or not game.level or not guide:
@@ -80,10 +98,8 @@ func _draw() -> void:
 	_crosshair()
 	_gauges()
 	_prompt()
-	_health()
-	_loadout()
 	if not issue.is_empty():
-		_capsule(issue, 106, RED, "", 16)
+		_caption(issue, 106, RED, "", 16)
 	if options and options.values.STATS:
 		_type("%d FPS    /    60 Hz" % Engine.get_frames_per_second(), 29, view.y - 128, 14, WHITE, TITLE)
 	if game.tick < guide.flash_until and (not options or options.values.FLASH):
@@ -91,34 +107,50 @@ func _draw() -> void:
 		for x in [0, int(view.x) - 6]:
 			_rect(x, 0, 6, view.y, Color(RED, alpha))
 
+func _heading(prefix: String, label: String, step := 0) -> void:
+	if label != _headline:
+		_headline = label
+		_goal_until = game.tick + 242
+	if game.tick >= _goal_until:
+		return
+	var px := 21
+	var available := minf(440, view.x * 0.61)
+	while px > 14 and _width(label, px, TITLE) > available:
+		px -= 1
+	# Salt-stained datum and two diagonal marks on the inside of the visor.
+	for i in range(2):
+		var p := Vector2(30 + i * 7, 42)
+		draw_line(p, p + Vector2(5, -12), INK, 6, true)
+		draw_line(p, p + Vector2(5, -12), GOLD, 3, true)
+	_type(prefix.to_upper(), 51, 42, 14, WARM, TITLE)
+	_type(label, 29, 69, px, WHITE, TITLE)
+	if step:
+		for i in range(7):
+			var u := Vector2(32 + 23 * i, 81)
+			draw_line(u, u + Vector2(18, 0), INK, 5)
+			draw_line(u, u + Vector2(18, 0), TEAL if i < step else Color("497278"), 2)
+
 func _objective() -> void:
-	var label := tr(guide.title)
-	var width := maxf(308, _width(label, 21, TITLE) + 42)
-	_plate(28, 26, width, 76, TEAL)
-	_type(tr("LEVEL_HEADER"), 46, 49, 13, TEAL, TITLE)
-	_type(label, 46, 78, 21, WHITE, TITLE)
-	for i in range(7):
-		_rect(46 + i * 25, 90, 21, 2, TEAL if i < guide.index else Color("405a64"))
-	var key := game.input.binding(&"journal")
-	var length := _width(key, 14, TITLE)
-	var x := view.x - 134 - length
-	_rect(x, 27, length + 106, 33, DARK)
-	_type(key, x + 11, 49, 14, TEAL, TITLE)
-	_type(tr("HELP_LABEL"), x + 21 + length, 49, 15, WHITE)
+	_heading(tr("LEVEL_HEADER"), tr(guide.title), guide.index)
+	if game.tick < 260:
+		var key := game.input.binding(&"journal")
+		var label := tr("HELP_LABEL")
+		var x := view.x - 30 - _width(label, 16)
+		_type(key, x - 12 - _width(key, 16, TITLE), 42, 16, TEAL, TITLE)
+		_type(label, x, 42, 16, WHITE)
 	if game.room.volley_at >= 0 and not game.receiver.opened:
 		var dt := game.room.volley_at - game.tick
 		if dt <= 0:
 			dt += game.rules.repeat_ticks
 		var progress := clampf(1.0 - float(dt) / game.rules.repeat_ticks, 0, 1)
-		_rect(28, 108, 192, 32, DARK)
-		_type(tr("RINGS"), 43, 130, 14, WARM, TITLE)
-		_rect(104, 121, 98, 6, Color("364c53"))
-		_rect(104, 121, 98 * progress, 6, GOLD)
+		_type(tr("RINGS"), 32, 109, 14, WARM, TITLE)
 		for i in range(3):
-			_rect(105 + 33 * i, 120, 2, 8, DARK)
+			var p := Vector2(110 + i * 22, 103)
+			draw_circle(p, 7, INK, false, 5, true)
+			draw_circle(p, 7, MUTED, false, 1, true)
+			draw_arc(p, 7, -PI * 0.5, -PI * 0.5 + TAU * progress, 24, GOLD, 3, true)
 	elif game.cleared:
-		_rect(28, 108, 205, 32, DARK)
-		_type(tr("STAMP"), 42, 130, 14, WARM, TITLE)
+		_type(tr("STAMP"), 31, 107, 14, WARM, TITLE)
 
 func _wayfinding() -> void:
 	if guide.point.is_finite():
@@ -184,10 +216,10 @@ func _crosshair() -> void:
 	for i in range(2):
 		var color := INK if i == 0 else tint
 		var width := 4.0 if i == 0 else 1.8
-		draw_arc(center, 5.2, 0, TAU, 22, color, width, true)
+		draw_arc(center, 3.4, 0, TAU, 20, color, width, true)
 		for j in range(4):
 			var axis := Vector2.RIGHT.rotated(j * PI * 0.5)
-			draw_line(center + axis * 9, center + axis * 15, color, width, true)
+			draw_line(center + axis * 6, center + axis * 12, color, width, true)
 			if game.tick - guide.last_hit < 8:
 				var mark := axis.rotated(PI / 4)
 				draw_line(center + mark * 13, center + mark * 22, color, width, true)
@@ -200,19 +232,19 @@ func _gauges() -> void:
 	var player := game.hero
 	var rules := game.rules
 	for i in range(rules.dash_stock):
-		var x := center.x + (i - rules.dash_stock * 0.5) * 40 + 3
-		var y := center.y + 27
+		var x := center.x + (i - rules.dash_stock * 0.5) * 29 + 3
+		var y := center.y + 22
 		var amount := 0.0
 		if i < player.stock:
 			amount = 1
 		elif i == player.stock:
 			amount = clampf(1.0 - float(player.recharge_at - game.tick) / rules.dash_recharge, 0.0, 1.0)
-		_rect(x - 2, y - 2, 38, 8, INK)
-		_rect(x, y, 34 * amount, 4, TEAL)
+		_rect(x - 1, y - 1, 25, 5, INK)
+		_rect(x, y, 23 * amount, 3, TEAL)
 	for i in range(game.field.active.size()):
 		var line := game.field.active[i]
 		var left := center.x + (i - game.field.active.size() * 0.5) * 68 + 3
-		var y := center.y + 39
+		var y := center.y + 31
 		var remaining := line.expires - game.tick + 1
 		var length := 56.0 * remaining / rules.line_life
 		_rect(left - 2, y, 64, 23, DARK)
@@ -224,108 +256,29 @@ func _gauges() -> void:
 			else:
 				draw_circle(p, 3.4, WHITE, j < line.charges.size(), -1.0 if j < line.charges.size() else 1.0, true)
 	if game.cross_visible:
-		var p := center + Vector2(0, 74)
+		var p := center + Vector2(0, 62)
 		draw_colored_polygon(PackedVector2Array([p + Vector2.UP * 7, p + Vector2.RIGHT * 6,
 				p + Vector2.DOWN * 7, p + Vector2.LEFT * 6]), TEAL)
 
 func _prompt() -> void:
-	_capsule(guide.hint, view.y - 156, WHITE, guide.key, 19)
+	_caption(guide.hint, view.y - 156, WHITE, guide.key, 19)
 	var tick := game.tick
 	if tick < guide.notice_until:
-		_capsule(guide.notice, view.y - 111, GOLD)
+		_caption(guide.notice, view.y - 115, GOLD)
 	elif game.room and game.room.manual_enabled and not game.near_panel and not game.receiver.opened:
-		_capsule("OVERRIDE_READY", view.y - 111, WARM)
+		_caption("OVERRIDE_READY", view.y - 115, WARM)
 	elif guide.collected_until > tick:
-		_capsule(guide.collected, view.y - 201, WARM, "", 17, true)
+		_caption(guide.collected, view.y - 201, WARM, "", 17, true)
 	elif game.room and tick > 0 and tick < 88:
 		var x := center.x - 106
 		var y := view.y - 96
-		_rect(x - 15, y - 14, 247, 35, DARK)
+		_shade(x - 10, y - 14, 235, 32, 0.63)
 		for i in range(3):
 			_rect(x + i * 6, y - 6, 3, 18, WHITE if tick >= 1 + i * 14 else MUTED.darkened(0.5))
 		_rect(x + 24, y - 4, 13, 13, TEAL if tick >= 71 else MUTED.darkened(0.5))
 		_type(tr("KNOCK" if tick < 71 else "REPLY"), x + 51, y + 8, 16, WARM)
 	elif tick < guide.subtitle_until and (not options or options.values.SUBS):
-		_capsule(guide.subtitle, view.y - 101, WARM, "", 18, true)
-
-func _health() -> void:
-	var base := view.y - 28
-	var suit := game.suit
-	var max_hp := game.rules.max_hp
-	_plate(28, base - 83, 224, 83, RED if suit.hp <= 30 else TEAL)
-	_type(str(suit.hp), 43, base - 29, 43, WHITE, TITLE)
-	_type(tr("SUIT"), 146, base - 46, 13, MUTED, TITLE)
-	if suit.grey > 0:
-		_type("+%d" % suit.grey, 145, base - 27, 18, Color("b9c1c3"), TITLE)
-	_rect(45, base - 20, 188, 8, Color("344952"))
-	var factor := 188.0 / max_hp
-	_rect(45, base - 20, suit.hp * factor, 8, RED if suit.hp <= 30 else TEAL)
-	var offset := 45.0 + suit.hp * factor
-	for portion in suit.portions:
-		var alpha := clampf(float(portion.expires - game.tick) / game.rules.grey_life, 0.25, 1.0)
-		_rect(offset, base - 20, portion.amount * factor, 8, Color(WHITE, alpha))
-		offset += portion.amount * factor
-	for i in range(1, 10):
-		_rect(45 + i * 18.8, base - 20, 1.5, 8, DARK)
-
-func _loadout() -> void:
-	var x := view.x - 253
-	var y := view.y - 105
-	var gun := game.weapon.equipped
-	var ready := game.weapon.alt_ready_at if gun else game.palm.started + game.rules.palm_interval
-	var amount := game.weapon.progress(game.tick, true) if gun else clampf(1.0 - float(ready - game.tick) / game.rules.palm_interval, 0, 1)
-	var slot := game.weapon.slot
-	_plate(x, y, 225, 77, WARM)
-	if slot > 1:
-		_icon(slot, x + 34, y + 34)
-	elif gun:
-		# W1 staple silhouette.
-		_rect(x + 16, y + 27, 39, 12, WHITE)
-		_rect(x + 42, y + 36, 10, 17, WHITE)
-		_rect(x + 15, y + 17, 6, 13, WHITE)
-		_rect(x + 15, y + 17, 28, 5, WHITE)
-	else:
-		draw_circle(Vector2(x + 36, y + 36), 17, TEAL, false, 4, true)
-		draw_circle(Vector2(x + 36, y + 36), 6, WHITE, true, -1, true)
-	_type(tr("WEAPON_%d" % slot if gun else "REEL_NAME").to_upper(), x + 70, y + 28, 17, WHITE, TITLE)
-	_type(game.input.binding(&"alt_fire" if gun else &"palm") + "   /   " + tr("ALT_%d" % slot if gun else "PALM"), x + 70, y + 49, 15, MUTED)
-	_rect(x + 70, y + 59, 133, 4, Color("3d545e"))
-	_rect(x + 70, y + 59, 133 * amount, 4, WARM)
-	if game.weapon.available.size() > 1:
-		var num := game.weapon.available.size()
-		for index in range(num):
-			var n := game.weapon.available[index]
-			var left := x + 225 - (num - index) * 37
-			_rect(left, y - 30, 33, 25, TEAL if n == slot else DARK)
-			_type(str(n), left + 11, y - 12, 16, INK if n == slot else WHITE, TITLE)
-	if game.hero.hook:
-		var fraction := clampf(1.0 - float(game.hero.hook.ready_at - game.tick) / game.rules.hook_cooldown, 0, 1)
-		_type(game.input.binding(&"hook"), x - 42, y + 45, 16, TEAL, TITLE)
-		draw_arc(Vector2(x - 36, y + 39), 19, -PI / 2.0, -PI / 2.0 + fraction * TAU, 32, TEAL, 3, true)
-
-func _icon(slot: int, x: float, y: float) -> void:
-	var mid := Vector2(x, y)
-	match slot:
-		2:
-			for sign_: int in [-1, 1]:
-				draw_circle(mid + Vector2.RIGHT * 10 * sign_, 9, WHITE, false, 4, true)
-				_rect(x - 15, y + sign_ * 14, 30, 2, WARM)
-		3:
-			_rect(x - 19, y - 3, 39, 6, WHITE)
-			_rect(x - 18, y - 6, 7, 12, WARM)
-			draw_circle(mid + Vector2.RIGHT * 9, 11, WHITE, false, 3, true)
-		4:
-			draw_circle(mid + Vector2.DOWN * 5, 13, TEAL, false, 4, true)
-			_rect(x - 7, y - 16, 14, 11, WHITE)
-			_rect(x - 10, y + 5, 20, 4, TEAL)
-		5:
-			for i in range(5):
-				_rect(x - 19 + 7 * i, y - 13 + i, 5, 26 - 2 * i, WARM)
-		6:
-			draw_circle(mid, 13, WHITE, false, 4, true)
-			for i in range(10):
-				var delta := Vector2.RIGHT.rotated(i * TAU / 10)
-				draw_line(mid + delta * 15, mid + delta * 20, WARM, 4, true)
+		_caption(guide.subtitle, view.y - 101, WARM, "", 18, true)
 
 func _campaign() -> void:
 	var op := game.operation
@@ -341,13 +294,11 @@ func _campaign() -> void:
 			head = tr("BREAK") + "   %.1f" % ((director.next_wave - game.tick) / 60.0)
 		subtitle = tr("FREE").to_upper() + "    /    %06d" % game.score
 	elif deck.trial:
-		subtitle = "R1    /    " + tr("R1").to_upper() + "    /    %d / 3" % op.lane
+		subtitle = game.stage + "    /    " + tr(game.stage).to_upper() + "    /    %d / 3" % op.lane
 	elif director.armed:
 		head = tr("WAVES").to_upper() + "   %d / %d" % [director.wave, GameSession.V.decks[game.stage].waves.size()]
-	var text_width := maxf(248, maxf(_width(subtitle.to_upper(), 13, TITLE), _width(head, 21, TITLE)) + 38)
-	_plate(26, 24, text_width, 67, TEAL)
-	_type(subtitle.to_upper(), 43, 46, 13, TEAL, TITLE)
-	_type(head, 43, 75, 21, WHITE, TITLE)
+	if not op.boss or op.boss.hp <= 0:
+		_heading(subtitle, head)
 	if op.station_until > game.tick:
 		_type(tr("SAFE_HP"), 40, 114, 16, TEAL)
 	if game.tick < guide.flash_hand:
@@ -360,51 +311,71 @@ func _campaign() -> void:
 
 func _style() -> void:
 	var meter := game.meter
-	if game.arena.trial:
+	if game.arena.trial or meter.last.is_empty():
 		return
-	var x := view.x - 221
+	var age: int = meter.elapsed - meter.last[0].at
+	if age >= 260 and meter.multiplier <= 1.0:
+		return
 	var rank := meter.rank()
 	var color := TEAL if meter.multiplier < 1.75 else (GOLD if meter.multiplier < 2.35 else RED)
-	_plate(x, 24, 193, 68, color)
-	_type(rank, x + 14, 74, 47, color, TITLE)
-	_type("×%.2f" % meter.multiplier, x + 75, 50, 22, WHITE, TITLE)
-	_type("%07d" % meter.points, x + 75, 75, 16, MUTED, TITLE)
-	_rect(x + 7, 88, 178.0 * (meter.multiplier - 1.0) / 2.0, 3, color)
+	var right := view.x - 30
+	var kick := maxf(0.0, 1.0 - age / 12.0)
+	var px := 51 + roundi(kick * 8)
+	var lean := Transform2D.IDENTITY
+	lean.x = Vector2(zoom, 0)
+	lean.y = Vector2(-0.18 * zoom, zoom)
+	lean.origin = Vector2(right - 143, 72) * zoom
+	draw_set_transform_matrix(lean)
+	_type(rank, 0, 0, px, color, TITLE)
+	draw_set_transform(Vector2.ZERO, 0, Vector2.ONE * zoom)
+	var mult := "×%.2f" % meter.multiplier
+	var label := "%07d" % meter.points
+	_type(mult, right - _width(mult, 23, TITLE), 49, 23, WHITE, TITLE)
+	_type(label, right - _width(label, 17, TITLE), 72, 17, WARM, TITLE)
+	for i in range(20):
+		var p := Vector2(right - i * 7.4 - 5, 84)
+		var filled := meter.multiplier > 1.0 + i * 0.10
+		draw_line(p, p + Vector2(2, -5), INK, 7)
+		draw_line(p, p + Vector2(2, -5), color if filled else Color("5e7179"), 4)
 	for i in range(meter.last.size()):
 		var action := meter.last[i]
-		if meter.elapsed - action.at > 240:
+		var elapsed: int = meter.elapsed - action.at
+		if elapsed > 200:
 			continue
-		var y := 98 + 28 * i
-		var label := tr("STYLE_" + String(action.kind))
-		var length := _width(label, 16) + 81
-		_rect(view.x - length - 28, y, length, 24, DARK)
-		_type(label, view.x - length - 18, y + 17, 16, WHITE)
-		_type("+%d" % action.points, view.x - 89, y + 17, 15, color, TITLE)
+		var visible_for := clampf((200 - elapsed) / 35.0, 0, 1)
+		var y := 111 + 23 * i
+		var text := tr("STYLE_" + String(action.kind))
+		var value := "+%d" % action.points
+		_type(text, right - _width(text, 16) - 58, y, 16, Color(WHITE, visible_for))
+		_type(value, right - _width(value, 15, TITLE), y, 15, Color(color, visible_for), TITLE)
 
 func _boss() -> void:
 	var boss := game.operation.boss
 	if not boss or boss.hp <= 0:
 		return
-	var length := minf(438.0, view.x - 590.0)
-	var x := center.x - length * 0.5 + 24
-	_plate(x, 25, length, 62, RED)
-	var nameplate := tr("BOSS_NAME") if length > 340 else tr("GOAL_BOSS")
-	_type(nameplate, x + 16, 49, 16, WHITE, TITLE)
-	_type("%d" % boss.hp, x + length - 68, 49, 16, RED, TITLE)
-	_rect(x + 14, 62, length - 28, 10, Color("423441"))
-	_rect(x + 14, 62, (length - 28) * boss.hp / boss.hp_max, 10, RED)
-	for point in [game.rules.scale_phase_three, game.rules.scale_phase_two]:
-		_rect(x + 14 + (length - 28) * point, 60, 3, 14, INK)
-	var move := ""
-	if game.tick < boss.exposed_until:
-		move = "VULNERABLE"
-	elif boss.busy():
-		move = ["GUN_WARN", "DROP_WARN", "TARE_WARN", "WIND_WARN", "VULNERABLE"][boss.move]
+	var length := minf(448.0, view.x - 390.0)
+	var x := center.x - length * 0.5
+	var nameplate := tr("BOSS_%d" % boss.kind).to_upper()
+	var readout := str(boss.hp)
+	_type(nameplate, x, 42, 18, WHITE, TITLE)
+	_type(readout, x + length - _width(readout, 18, TITLE), 42, 18, WARM, TITLE)
+	_rect(x - 3, 49, length + 6, 15, INK)
+	_rect(x, 52, length, 9, Color("573036"))
+	var width := length * boss.hp / boss.hp_max
+	_rect(x, 52, width, 9, RED)
+	_rect(x, 52, width, 2, Color("ffab71"))
+	for i in range(1, 32):
+		_rect(x + length * i / 32, 52, 1, 9, Color(INK, 0.52))
+	for point in boss.thresholds():
+		var at := Vector2(x + length * point, 63)
+		draw_line(at, at + Vector2.UP * 12, INK, 5)
+		draw_line(at, at + Vector2.UP * 12, WARM, 2)
+	var move := boss.warning_key(game.tick)
 	if not move.is_empty():
 		var text := tr(move).to_upper()
-		var width := _width(text, 15, TITLE)
-		_rect(center.x - width * 0.5 - 9, 91, width + 18, 25, INK)
-		_type(text, center.x - width * 0.5, 109, 15, GOLD, TITLE)
+		var w := _width(text, 16, TITLE)
+		_shade(center.x - w * 0.5 - 9, 69, w + 18, 26, 0.72)
+		_type(text, center.x - w * 0.5, 88, 16, GOLD, TITLE)
 
 func _warnings() -> void:
 	var camera := game.hero.camera

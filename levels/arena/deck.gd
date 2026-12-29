@@ -27,6 +27,10 @@ var pads: Array[Vector3] = []
 var targets: Array[Area3D] = []
 var emitters: Array[Vector3] = []
 var bridge: StaticBody3D
+var assistance: StaticBody3D
+var deployed := false
+var contacts: Array[Vector3] = []
+var destructibles := {}
 var opened := false
 
 static func p(x: float, d: float, h := 0.0) -> Vector3:
@@ -73,7 +77,10 @@ func _ramp(x: float, base: float, top: float, h := 3.0, w := 3.0, start := 0.0) 
 	_box(&"RAMP", centre, Vector3(w, 0.2, Vector2(top - base, h).length()), Vector3(angle, 0, 0))
 
 func _shell() -> void:
-	if key != "L03C":
+	if key == "L04A":
+		_floor(width, 13, 0, 6.5)
+		_floor(width, 12, 0, 28)
+	elif key != "L03C":
 		_floor(width, depth, 0, depth * 0.5)
 	else:
 		_floor(width, 11, 0, 5.5)
@@ -149,10 +156,31 @@ func _layout() -> void:
 			_lane(32, p(0, 27, 2))
 		"FREE":
 			_outside()
+		_:
+			AirDecks.lay(self)
 
-func _lane(d: float, target: Vector3) -> void:
-	pads.append(p(0, d))
-	emitters.append(p(0, d + (6.0 if not trial else 4.0), 1))
+func deploy(value: bool) -> void:
+	deployed = value
+	assistance.visible = value
+	assistance.collision_layer = Layers.WORLD if value else 0
+
+func _target(code: String, point: Vector3, hp: int, radius := 0.95) -> void:
+	var zone := Area3D.new()
+	zone.position = point
+	zone.collision_layer = Layers.MECHANISM
+	zone.collision_mask = 0
+	zone.monitoring = false
+	var shape := SphereShape3D.new()
+	shape.radius = radius
+	var hit := CollisionShape3D.new()
+	hit.shape = shape
+	zone.add_child(hit)
+	equipment.add_child(zone)
+	destructibles[code] = {"zone": zone, "hp": hp, "max": hp}
+
+func _lane(d: float, target: Vector3, altitude := 0.0, offset := 0.0) -> void:
+	pads.append(p(0, d, altitude))
+	emitters.append(p(0, d + (offset if offset else (6.0 if not trial else 4.0)), altitude + 1))
 	var receiver := Area3D.new()
 	receiver.position = target
 	receiver.collision_layer = Layers.MECHANISM

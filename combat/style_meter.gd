@@ -80,7 +80,6 @@ func killed(method: StringName, boss := false, heavy := false) -> void:
 		note(&"RETURN")
 	if method == &"CRUSH":
 		note(&"CRUSH")
-		special = true
 	var kind := &"HEAVY" if heavy else &"KILL"
 	_award(StringName("KILL_" + String(method)), &"BOSS" if boss else kind)
 

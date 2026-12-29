@@ -26,7 +26,7 @@ func build(level: RoomA) -> void:
 	_partition(room.exit_gate, 2)
 	_passage()
 	_guidance()
-	b.finish()
+	b.finish(true)
 	_lamps()
 
 func _sea() -> void:
@@ -274,9 +274,9 @@ func _guidance() -> void:
 
 func _lamps() -> void:
 	var key := DirectionalLight3D.new()
-	key.rotation_degrees = Vector3(-48, -30, 0)
-	key.light_color = Color("d9f3ff")
-	key.light_energy = 0.86
+	key.rotation_degrees = Vector3(-19, 58, 0)
+	key.light_color = Color("b9ecff")
+	key.light_energy = 2.12
 	b.root.add_child(key)
 	for d in [3, 12, 22, 31, 39]:
 		var light := OmniLight3D.new()
@@ -284,12 +284,12 @@ func _lamps() -> void:
 		light.omni_range = 10.0
 		light.omni_attenuation = 1.1
 		light.light_color = Color("95e9ff")
-		light.light_energy = 6.4
+		light.light_energy = 4.9
 		b.root.add_child(light)
 	for d in [14.3, 32.2]:
 		var light := OmniLight3D.new()
 		light.position = Vector3(0, 3.3, -d)
 		light.omni_range = 6.0
 		light.light_color = Color("ffb976")
-		light.light_energy = 3.7
+		light.light_energy = 7.6
 		b.root.add_child(light)
