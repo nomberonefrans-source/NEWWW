@@ -90,9 +90,9 @@ void fragment() {
 	vec3 fill = base * (0.26 + 0.29 * split + 0.13 * wear + mist);
 	fill += reflected * mix(vec3(1.0), base, 0.45 * metal);
 	fill += base * glass * (0.23 + 0.36 * grazing);
-	ALBEDO = radiance(base) * (1.0 - lamps);
+	ALBEDO = radiance(base) * (1.0 - lamps) * (1.0 - 0.4 * glass);
 	EMISSION = mix(radiance(fill), radiance(COLOR.rgb) * 1.68, lamps);
 	ROUGHNESS = clamp(gloss + 0.16 * (wet - 0.35), 0.2, 1.0);
 	METALLIC = metal;
-	SPECULAR = (1.0 - lamps) * clamp(shine + 0.24, 0.0, 0.85);
+	SPECULAR = (1.0 - lamps) * clamp(shine + 0.16, 0.0, 0.85);
 }

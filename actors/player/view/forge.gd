@@ -275,3 +275,11 @@ func dial(at: Vector3, r: float, face := IVORY, ink := SHADOW) -> void:
 func needle(r: float) -> void:
 	block(Vector3.UP * r * 0.25, Vector3(0.11, 1.04, 0.06) * r, Color("da3324"), 0, INK)
 	barrel(AXIS * r * 0.05, r * 0.128, r * 0.13, DARK, METAL, AXIS, 10)
+
+# Hollow frusta share a rim with the following section of a turned profile.
+# This makes the bellows fold on a continuous surface, not through stacked caps.
+func taper(at: Vector3, from_radius: float, to_radius: float, length: float, color: Color,
+		style := METAL, axis := AXIS, segments := 16) -> void:
+	_prepare(color, style, Basis(Quaternion(AXIS, axis.normalized())), at)
+	var end := AXIS * length * 0.5
+	_strip(_ring(-end, from_radius, segments), _ring(end, to_radius, segments), Vector3.ZERO)

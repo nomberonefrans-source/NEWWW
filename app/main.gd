@@ -105,7 +105,7 @@ func _request(id: String, entry: Dictionary = {}, page := Page.GAME) -> void:
 	_start.call_deferred(id, entry, page)
 
 func _present() -> void:
-	instruments.sync(game, options.values.SWAY)
+	instruments.sync(game, options.values.SWAY, options.values.FLASH)
 	if machines:
 		machines.sync(game)
 	if rigs:
@@ -273,6 +273,7 @@ func _journal() -> void:
 func _settings() -> void:
 	options.apply(game)
 	lens.configure()
+	instruments.sync(game, options.values.SWAY, options.values.FLASH)
 	helm.sync(options)
 	hud.queue_redraw()
 	sheet.refresh()

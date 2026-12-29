@@ -180,7 +180,7 @@ func _mission() -> void:
 	if deck.free_mode:
 		if op.director.next_wave >= t:
 			_prompt(0, &"GOAL_FREE", &"NEXT_EARLY", Vector3.INF, use)
-		elif t < 236:
+		elif t < 126:
 			_prompt(0, &"GOAL_FREE", &"FREE_HOOK", Vector3.INF, router.binding(&"hook"))
 		else:
 			_prompt(0, &"GOAL_FREE", &"")

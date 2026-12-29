@@ -433,7 +433,7 @@ msgid "NEXT_EARLY"
 msgstr "Вызвать волну раньше"
 
 msgid "FREE_HOOK"
-msgstr "Удерживай для тяги к кольцу или притяни врага"
+msgstr "Тянись к кольцу или подтяни врага"
 
 msgid "USE_BADGE"
 msgstr "Вставить жетон"
