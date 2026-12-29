@@ -29,7 +29,10 @@ class Pool:
 
 signal trace(start: Vector3, end: Vector3, mode: StringName)
 signal effect(mode: StringName, point: Vector3)
-signal mechanism(zone: Object)
+signal mechanism(zone: Object, amount: int)
+signal chained(targets: int)
+
+var discharge := Callable()
 
 var rules: Ruleset
 var query: QueryWorld
@@ -73,6 +76,7 @@ func _bellows(plan: Dictionary, attack: int) -> void:
 	if plan.alt:
 		hero.impulse(-forward * rules.shove_recoil)
 		var threshold := cos(deg_to_rad(rules.shove_angle))
+		_mechanism(plan.collider, rules.shove_damage)
 		for enemy in hits.enemies:
 			var point := enemy.centre()
 			if source.distance_to(point) > rules.shove_distance or forward.dot(source.direction_to(point)) < threshold:
@@ -90,10 +94,17 @@ func _bellows(plan: Dictionary, attack: int) -> void:
 			continue
 		var distance := source.distance_to(result.position)
 		var falloff := clampf(inverse_lerp(rules.pellet_range, rules.pellet_full, distance), 0, 1)
+		_mechanism(result.collider, roundi(rules.pellet_damage * falloff))
 		hits.hit(hits.find(result.collider), rules.pellet_damage * falloff,
 				&"BELLOWS", source, 2, result.collider, attack, i)
 
+func _mechanism(zone: Object, amount: int) -> void:
+	if zone is Area3D and zone.collision_layer & Layers.MECHANISM and amount > 0:
+		mechanism.emit(zone, amount)
+
 func deposit(point: Vector3, tick: int) -> void:
+	if discharge.is_valid():
+		point = discharge.call(point)
 	var floor_hit := query.ray(point + Vector3.UP * 0.1, point + Vector3.DOWN * rules.pool_drop, Layers.WORLD)
 	if floor_hit.is_empty() or floor_hit.normal.y < 0.68:
 		return
@@ -134,6 +145,7 @@ func _next_arc(origin: Vector3, skip: Array[Runner], now: int, pool: Pool = null
 	return best
 
 func _arc(plan: Dictionary, attack: int) -> void:
+	_mechanism(plan.collider, rules.arc_damage[0])
 	var first := hits.find(plan.collider)
 	var seen: Array[Runner] = []
 	var previous: Vector3 = plan.hand
@@ -159,6 +171,7 @@ func _arc(plan: Dictionary, attack: int) -> void:
 		first = _next_arc(point, seen, plan.tick)
 		if not first:
 			break
+	chained.emit(seen.size())
 
 func _detonate(tick: int) -> void:
 	var attack := hits.new_attack()
@@ -219,7 +232,7 @@ func fire(plan: Dictionary) -> void:
 				if machine:
 					hits.hit(machine, damage, &"PUNCH", plan.start, 1, plan.collider, attack)
 				elif plan.collider:
-					mechanism.emit(plan.collider)
+					_mechanism(plan.collider, damage)
 		2: _bellows(plan, attack)
 		3:
 			if plan.alt:
@@ -381,6 +394,7 @@ func _move(flight: Flight, tick: int, dt: float, aim: Vector3) -> void:
 		if wall.is_empty():
 			left = 0
 			break
+		_mechanism(wall.collider, flight.power + flight.bonus)
 		effect.emit(&"impact", end)
 		if flight.kind == Kind.DISC and not flight.returning and flight.bounces < rules.disc_bounces and not wall.normal.is_zero_approx():
 			flight.velocity = flight.velocity.bounce(wall.normal)

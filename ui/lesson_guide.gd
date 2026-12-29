@@ -29,6 +29,7 @@ func attach(session: GameSession) -> void:
 	game.suit.hurt.connect(_hurt)
 	if game.arena:
 		game.found.connect(_found)
+		game.operation.speech.connect(_speak)
 		_speak(GameSession.V.decks[game.stage].get("intro", []))
 		_speech_at = 35
 	advance()
@@ -63,13 +64,13 @@ func _cue(event: StringName, _at: Vector3) -> void:
 				_speak(GameSession.V.decks[game.stage].get("outro", []))
 				_outro = true
 		&"net": flash_hand = game.tick + 105
-		&"reveal": _message(&"EYE_OPEN", 80)
+		&"reveal": _message(&"TIP_PUMP" if game.stage == "L06C" else &"EYE_OPEN", 80)
 		&"phase": _message(&"PHASE_CHANGE", 90)
 		&"room_clear": notice_until = 0
 		&"engage": _message(&"SIGNAL_OK", 64)
 		&"supply": _message(&"GOT_AMPOULE", 70)
 		&"pickup":
-			if game.arena: _message(&"READY_W2", 117)
+			if game.arena: _message(StringName("READY_W%d" % game.weapon.slot), 117)
 
 func _prompt(number: int, goal: StringName, action: StringName, target := Vector3.INF, button := "") -> void:
 	index = number
@@ -157,7 +158,7 @@ func _lesson() -> void:
 func _found(id: String) -> void:
 	collected = StringName(id)
 	collected_until = game.tick + 290
-	_message(&"FILED" if id.begins_with("Z") else &"TRIAL_CLEAR", 78)
+	_message(&"FILED" if id.begins_with("Z") else (&"TRIAL_CLEAR" if id == "R1" else StringName("TRIAL_" + id)), 94)
 
 func _speak(lines: Array) -> void:
 	for id: String in lines:
@@ -189,14 +190,35 @@ func _mission() -> void:
 		var code := op.focus
 		var action := "USE_" + code
 		if code.begins_with("PIN"): action = "USE_PIN"
+		if code.begins_with("VALVE_"): action = "USE_VALVE"
 		if code.begins_with("Z"): action = "USE_LOG"
 		_prompt(1, &"GOAL_LINK", StringName(action), deck.markers[code], use)
+		return
+	if game.stage == "L04A" and deck.opened and pos.z > -22:
+		if deck.deployed:
+			_prompt(2, &"GOAL_HOOK", &"DO_EXTEND", Deck.p(-10, 13, 0.12))
+		else:
+			_prompt(2, &"GOAL_HOOK", &"DO_AIR", deck.rings[0], router.binding(&"hook"))
+		return
+	if game.stage == "R2" and op.contacts < deck.contacts.size():
+		if op.misses >= GameSession.V.step_misses and not deck.deployed:
+			_prompt(op.contacts, &"GOAL_CONTACT", &"USE_STEPS", deck.contacts[op.contacts], use)
+		elif deck.deployed or not game.hero.grounded and game.hero.position.y > deck.contacts[op.contacts].y + 1.0:
+			_prompt(op.contacts, &"GOAL_CONTACT", &"DO_LAND", deck.contacts[op.contacts])
+		elif op.contacts == 1:
+			_prompt(1, &"GOAL_CONTACT", &"DO_LEDGE", deck.contacts[1], router.binding(&"dash"))
+		else:
+			_prompt(op.contacts, &"GOAL_CONTACT", &"DO_AIR", deck.rings[mini(op.contacts, 1)], router.binding(&"hook"))
 		return
 	if deck.opened:
 		_prompt(3, &"GOAL_CLEAR", &"", Deck.p(0, deck.depth, 2.1))
 		return
 	var task := op.objective
-	if not op.used.has(task) and task in ["W2", "BADGE"]:
+	var next := op.current_step()
+	if not next.is_empty() and op.can_use(next):
+		_prompt(1, StringName("GOAL_" + next), &"APPROACH", deck.markers[next])
+		return
+	if not op.used.has(task) and (task == "BADGE" or not op.pickup.is_empty() and task == op.pickup):
 		_prompt(1, StringName("GOAL_" + task), &"APPROACH", deck.markers[task])
 		return
 	if not game.cleared:
@@ -209,6 +231,11 @@ func _mission() -> void:
 				target = enemy.centre()
 			if enemy.kind == Runner.Kind.SHIELD and t - enemy.launched_at < 204:
 				action = &"TIP_SHIELD"
+			elif enemy.kind == Runner.Kind.CAISSON and enemy.state == Runner.State.WINDUP:
+				action = &"TIP_PRESS"
+				button = router.binding(&"jump")
+			elif enemy.guarded(t):
+				action = &"TIP_SEAM"
 			elif enemy.kind == Runner.Kind.SIGNAL and enemy.state == Runner.State.WINDUP:
 				action = &"TIP_RING"
 				button = router.binding(&"dash")
@@ -217,12 +244,20 @@ func _mission() -> void:
 				button = router.binding(&"palm")
 		if op.boss:
 			action = op.boss.hint(t)
+			button = ""
+			if op.boss.parryable and op.boss.state == Runner.State.WINDUP and op.boss.parry_point(game.hero.camera.global_position).is_finite():
+				action = &"DO_PARRY"
+				button = router.binding(&"palm")
 			_prompt(2, StringName("BOSS_%d" % op.boss.kind), action, Vector3.INF, button)
 		else:
 			_prompt(2, &"GOAL_COMBAT", action, target, button)
 		return
 	match task:
-		"PIPE": _prompt(3, &"GOAL_PIPE", &"APPROACH", deck.markers.PIPE)
+		"PIPE", "FLOW", "DIVERT":
+			_prompt(3, StringName("GOAL_" + task), &"APPROACH", deck.markers[task])
+		"CASING":
+			var zone: Area3D = deck.destructibles.CASING.zone
+			_prompt(3, &"GOAL_CASING", &"DO_CASING", zone.global_position, router.binding(&"fire"))
 		"PIN":
 			var pin := "PIN_R" if op.used.has("PIN_L") else "PIN_L"
 			_prompt(3, &"GOAL_PIN", &"APPROACH", deck.markers[pin])
@@ -237,7 +272,7 @@ func _mission() -> void:
 			var pad := deck.pads[i]
 			if not game.field.active.is_empty():
 				_prompt(i + 1, &"GOAL_DASH", &"DO_WAIT", deck.emitters[i])
-			elif absf(pos.z - pad.z) < 1.8 and absf(pos.x) < 5 and absf(pos.x) > 1.0:
+			elif absf(pos.z - pad.z) < 1.8 and absf(pos.x - pad.x) < 5 and absf(pos.x - pad.x) > 1.0:
 				_prompt(i + 1, &"GOAL_DASH", &"SIDE_DASH", deck.emitters[i], router.binding(&"dash"))
 			else:
 				var side := 1 if pos.x > 0 else -1

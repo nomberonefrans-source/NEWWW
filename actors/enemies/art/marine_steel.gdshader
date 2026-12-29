@@ -27,14 +27,14 @@ void vertex() {
 void fragment() {
 	vec3 scar = texture(patina, plate).rgb;
 	vec3 grain = texture(patina, plate * 2.53 + vec2(0.19, 0.7)).rgb;
-	float wear = smoothstep(0.31, 0.72, grain.b + (scar.r - 0.45) * 0.65);
+	float wear = smoothstep(0.4, 0.84, grain.b + (scar.r - 0.45) * 0.65);
 	float scraped = smoothstep(0.10, 0.98, scar.g + grain.g * 0.6);
 	float exposed = clamp((0.22 + 0.61 * wear) * edge + scraped * 0.74, 0.0, 1.0);
 	float rust = (1.0 - smoothstep(0.14, 0.37, scar.r)) * (0.43 + 0.57 * grain.b);
 	vec3 iron = OUTPUT_IS_SRGB ? vec3(0.74, 0.73, 0.66) : vec3(0.50, 0.49, 0.39);
 	vec3 oxide = OUTPUT_IS_SRGB ? vec3(0.36, 0.14, 0.07) : vec3(0.107, 0.017, 0.006);
-	vec3 paint = enamel * (0.53 + 0.80 * scar.r + 0.15 * grain.b);
-	paint = mix(paint, oxide, rust * 0.62);
+	vec3 paint = enamel * (0.74 + 0.48 * scar.r + 0.077 * grain.b);
+	paint = mix(paint, oxide, rust * 0.46);
 	float light = clamp(signal_power, 0.0, 1.0);
 	float rim = pow(max(1.0 - dot(NORMAL, VIEW), 0.0), 3.0);
 	ALBEDO = mix(paint, iron, exposed * 0.76) * (1.0 - light);
@@ -44,6 +44,6 @@ void fragment() {
 	AO = clamp(0.76 + scar.r * 0.45 - rust * 0.44, 0.42, 1.0);
 	vec3 outline = vec3(0.30, 0.13, 0.06) * (OUTPUT_IS_SRGB ? 0.45 : 0.23);
 	EMISSION = enamel * (light * (OUTPUT_IS_SRGB ? 1.15 : 2.8) + 0.042) + outline * rim;
-	float grain_normal = grain.b * 0.17 - scar.g * 0.14;
+	float grain_normal = grain.b * 0.102 - scar.g * 0.11;
 	NORMAL = normalize(NORMAL - vec3(dFdx(grain_normal), dFdy(grain_normal), 0.0));
 }

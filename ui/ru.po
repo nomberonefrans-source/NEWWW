@@ -409,7 +409,7 @@ msgid "EYE_OPEN"
 msgstr "Глаз открыт. Бей в центр шкалы."
 
 msgid "PHASE_CHANGE"
-msgstr "Весовщик меняет режим"
+msgstr "Смена режима атаки"
 
 msgid "SIGNAL_OK"
 msgstr "Контакт замкнут"
@@ -616,7 +616,7 @@ msgid "TITLE_KICKER"
 msgstr "ВЕСТА    /    АВАРИЙНАЯ СМЕНА"
 
 msgid "BUILD_TAG"
-msgstr "НИЖНИЕ ПАЛУБЫ      •      АКТ I       /       МАССА ПАССАЖИРА"
+msgstr "СУДОВАЯ СЛУЖБА      •      ПАРОМ  «ВЕСТА»       /       СМЕНА 417"
 
 msgid "TAG_PORT"
 msgstr "ВЕСТА   /   УЧЁТ"
@@ -992,3 +992,306 @@ msgstr "Зерно"
 
 msgid "OPT_REFLECT"
 msgstr "Отражения в Forward+"
+
+msgid "DOCK_COMB"
+msgstr "Гребёнка"
+
+msgid "DOCK_BITE"
+msgstr "Укус"
+
+msgid "DOCK_SPIN"
+msgstr "Отжим"
+
+msgid "DOCK_WASH"
+msgstr "Полоскание"
+
+msgid "DOCK_BACK"
+msgstr "Обратный отжим"
+
+msgid "TIP_CURRENT"
+msgstr "Ток по дну! На борт или к кольцу"
+
+msgid "TIP_STRIPE"
+msgstr "Проход между белыми зубцами"
+
+msgid "TIP_PUMP"
+msgstr "Насос открыт. Бей в центр"
+
+msgid "TIP_NOZZLES"
+msgstr "Сбей две форсунки по бокам кольца"
+
+msgid "L04"
+msgstr "По числу вдохов"
+
+msgid "L05"
+msgstr "Высолы"
+
+msgid "L06"
+msgstr "Не нырять"
+
+msgid "R2"
+msgstr "Сухая ступень"
+
+msgid "SIGN_L04A"
+msgstr "РАСХОД ВОЗДУХА"
+
+msgid "SIGN_L04B"
+msgstr "ПРИТОК"
+
+msgid "SIGN_L04C"
+msgstr "СВЕРКА"
+
+msgid "SIGN_L05A"
+msgstr "РАССАДНИК"
+
+msgid "SIGN_L05B"
+msgstr "ОРОШЕНИЕ"
+
+msgid "SIGN_L05C"
+msgstr "ВОДОЗАБОР"
+
+msgid "SIGN_L06A"
+msgstr "СПОРТКЛУБ"
+
+msgid "SIGN_L06B"
+msgstr "ОБХОД"
+
+msgid "SIGN_L06C"
+msgstr "НЕ НЫРЯТЬ"
+
+msgid "SIGN_R2"
+msgstr "СУХАЯ СТУПЕНЬ"
+
+msgid "Z04"
+msgstr "«Семнадцатая опять сушит бельё у датчика. Датчик кашляет»."
+
+msgid "Z05"
+msgstr "«Ива, в твоём ящике лук. Ключ всё там же. Возвращайся»."
+
+msgid "Z06"
+msgstr "«За стеклом проплыл наш прежний дом. Окно кухни до сих пор открыто»."
+
+msgid "TIM_COMPARE"
+msgstr "ТИМ   •   Слева у них люди. Справа то, чем мы дышим. Сравни."
+
+msgid "BRAM_EMPTY"
+msgstr "БРАМ   •   Зарегистрировано жителей — ноль."
+
+msgid "BRAM_AIR"
+msgstr "БРАМ   •   Расход воздуха соответствует 417 жильцам."
+
+msgid "IVA_LEAK"
+msgstr "ИВА   •   А если это утечка?"
+
+msgid "TIM_TEA"
+msgstr "ТИМ   •   Тогда она пьёт чай в семь утра."
+
+msgid "IVA_RAIL"
+msgstr "ИВА   •   Кожух на опоре. Пустить бы в него что-нибудь потяжелее."
+
+msgid "TIM_PHOTO"
+msgstr "ТИМ   •   На фото слева твоя рука. В первый день ты держала дверь."
+
+msgid "IVA_PHOTO"
+msgstr "ИВА   •   Не хочу на неё смотреть."
+
+msgid "TIM_ONIONS"
+msgstr "ТИМ   •   Эту грядку не трогай. Под ней документы."
+
+msgid "IVA_INK"
+msgstr "ИВА   •   Вот ведомость. Имя сгнило, а росчерк мой."
+
+msgid "TIM_RAIN"
+msgstr "ТИМ   •   Слева сверху капает. С утра подставляем каски."
+
+msgid "ADA_ORDER"
+msgstr "АДА   •   У меня распоряжение за твоей подписью."
+
+msgid "IVA_ORDER"
+msgstr "ИВА   •   Внизу тоже нашлось."
+
+msgid "POOL_TAPE"
+msgstr "ЗАПИСЬ   •   Глубина два метра. С бортика не нырять."
+
+msgid "IVA_DEPTH"
+msgstr "ИВА   •   А за стеклом — сто девять."
+
+msgid "TIM_BYPASS"
+msgstr "ТИМ   •   Отведи воду в боковые трубы. Под чашей ещё люди."
+
+msgid "BRAM_POOL"
+msgstr "БРАМ   •   Бассейн пуст. Начинаю полоскание."
+
+msgid "TIM_HEADCOUNT"
+msgstr "ТИМ   •   Четыреста семнадцать. Дослушайте до конца."
+
+msgid "ADA_BLOCK"
+msgstr "АДА   •   Перекрыть лестницу. Ренн к кессону не пускать."
+
+msgid "IVA_TAKE_ME"
+msgstr "ИВА   •   Тим, покажи, где вы живёте."
+
+msgid "K_L04"
+msgstr "Направь Каток в опору"
+
+msgid "K_L05"
+msgstr "Соедини разрядом три мокрые цели"
+
+msgid "K_L06"
+msgstr "Избеги урона от тока на дне"
+
+msgid "USE_HOMES"
+msgstr "Проверить число жителей"
+
+msgid "USE_AIRFLOW"
+msgstr "Сверить расход воздуха"
+
+msgid "USE_W3"
+msgstr "Взять костыль и крюк"
+
+msgid "USE_W4"
+msgstr "Снять рассольник"
+
+msgid "USE_FLOW"
+msgstr "Повернуть рукоять сверки"
+
+msgid "USE_PHOTO"
+msgstr "Перевернуть фотографию"
+
+msgid "USE_VALVE"
+msgstr "Открыть вентиль"
+
+msgid "USE_DIVERT"
+msgstr "Пустить воду в обход"
+
+msgid "USE_R2"
+msgstr "Войти в испытание «Сухая ступень»"
+
+msgid "GOAL_HOMES"
+msgstr "Сколько здесь жителей?"
+
+msgid "GOAL_AIRFLOW"
+msgstr "Сверь показания счётчика"
+
+msgid "GOAL_W3"
+msgstr "Забери костыль и крюк"
+
+msgid "GOAL_W4"
+msgstr "Найди рассольник"
+
+msgid "GOAL_HOOK"
+msgstr "Перелети через шахту"
+
+msgid "GOAL_FLOW"
+msgstr "Заверши сверку расхода"
+
+msgid "GOAL_CASING"
+msgstr "Сбей кожух опоры"
+
+msgid "GOAL_DIVERT"
+msgstr "Отведи воду в боковые трубы"
+
+msgid "GOAL_VALVE_1"
+msgstr "Открой первый вентиль"
+
+msgid "GOAL_VALVE_2"
+msgstr "Открой второй вентиль"
+
+msgid "GOAL_VALVE_3"
+msgstr "Открой третий вентиль"
+
+msgid "GOAL_CONTACT"
+msgstr "Коснись трёх настилов"
+
+msgid "USE_STEPS"
+msgstr "Выдвинуть запасные ступени"
+
+msgid "DO_CASING"
+msgstr "Разбей кожух у основания колонны"
+
+msgid "DO_AIR"
+msgstr "Наведи на кольцо и держи до упора"
+
+msgid "DO_EXTEND"
+msgstr "Слева выдвинулась лестница"
+
+msgid "DO_LEDGE"
+msgstr "Прыгни с края и сделай рывок в воздухе"
+
+msgid "DO_LAND"
+msgstr "Приземлись на светящийся контакт"
+
+msgid "TIP_PRESS"
+msgstr "Кольцо идёт по полу. Перепрыгни"
+
+msgid "TIP_SEAM"
+msgstr "Голубая нить защищает цель. Сбей Швею"
+
+msgid "READY_W3"
+msgstr "Костыль и крюк закреплены"
+
+msgid "READY_W4"
+msgstr "Рассольник подключён. Разряд бьёт по мокрым целям"
+
+msgid "TRIAL_R2"
+msgstr "Стопор правого борта включён"
+
+msgid "ACT_1"
+msgstr "I    /    Нижние палубы"
+
+msgid "ACT_2"
+msgstr "II    /    Норма воздуха"
+
+msgid "MAP_PREV"
+msgstr "‹   Назад"
+
+msgid "MAP_NEXT"
+msgstr "Вперёд   ›"
+
+msgid "LOG_RECORDINGS"
+msgstr "Переговоры"
+
+msgid "STATION_HOMES"
+msgstr "ЖИТЕЛИ"
+
+msgid "STATION_AIRFLOW"
+msgstr "ВОЗДУХ"
+
+msgid "STATION_PANEL"
+msgstr "СВЕРКА"
+
+msgid "STATION_WARN"
+msgstr "СБРОС"
+
+msgid "STATION_LIVE"
+msgstr "ПОД ТОКОМ"
+
+msgid "STATION_INLET"
+msgstr "ПРИТОК"
+
+msgid "STATION_EMPTY"
+msgstr "НЕТ ДАННЫХ"
+
+msgid "STATION_DEPTH"
+msgstr "ГЛУБИНА"
+
+msgid "STATION_FLOW"
+msgstr "РАСХОД"
+
+msgid "STATION_OPEN"
+msgstr "ОТКРЫТО"
+
+msgid "STATION_DIVERT"
+msgstr "ОБХОД"
+
+msgid "STATION_VALVE"
+msgstr "ВЕНТИЛЬ"
+
+msgid "STATION_DRAIN"
+msgstr "СЛИВ"
+
+msgid "STATION_CLUB"
+msgstr "ВЕСТА    /    109 м"
+
+msgid "STATION_2M"
+msgstr "2 м"

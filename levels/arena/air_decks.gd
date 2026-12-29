@@ -106,3 +106,11 @@ static func _steps(d: Deck) -> void:
 			Deck.p(4, 27, 4.5), Deck.p(1.5, 30, 3.8)]:
 		d._box(&"STEP", step - Vector3.UP * 0.15, Vector3(3.6, 0.3, 3), Vector3.ZERO, d.assistance)
 	d.deploy(false)
+
+# Two copper spillways lead from the shoulders of the tanks to the safe
+# inner walkway. Only liquid touching a vessel is moved to its outlet.
+static func drain(point: Vector3) -> Vector3:
+	var side := signf(point.x)
+	if absf(absf(point.x) - 8.0) <= 2.61 and absf(point.z + 17) <= 2.61 and point.y <= 5.2:
+		return Deck.p(side * 4, 17, 0.26)
+	return point

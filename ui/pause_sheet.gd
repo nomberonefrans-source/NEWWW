@@ -27,6 +27,11 @@ var _poster: TitlePoster
 var _buttons: Array[Button] = []
 var _origin: Vector2
 var _log_pages := 3
+var _files := 1
+var _archive: Array = []
+var _acts := 1
+var _act := 0
+var _trials: Array[String] = []
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
@@ -62,6 +67,11 @@ func refresh() -> void:
 func display(which: Page, game: GameSession, help: LessonGuide, selection := 0) -> void:
 	session = game
 	guide = help
+	if which == Page.MAP and page != Page.MAP:
+		var checkpoint: String = profile.data.checkpoint if page == Page.TITLE else game.stage
+		if V.trials(checkpoint):
+			checkpoint = V.trial_mission(checkpoint)
+		_act = maxi(0, floori((checkpoint.substr(1, 2).to_int() - 1) / 3.0))
 	page = which
 	for button in _buttons:
 		button.hide()
@@ -69,6 +79,10 @@ func display(which: Page, game: GameSession, help: LessonGuide, selection := 0) 
 	_buttons.clear()
 	visible = page != Page.GAME
 	_poster.visible = page == Page.TITLE
+	if _trials.is_empty():
+		for id: String in V.decks:
+			if V.trials(id):
+				_trials.append(id)
 	if not visible:
 		return
 	match page:
@@ -97,15 +111,30 @@ func display(which: Page, game: GameSession, help: LessonGuide, selection := 0) 
 			if profile.dirty and not profile.read_only:
 				_button(&"SAVE_RETRY")
 		Page.JOURNAL:
-			_log_pages = 3 + maxi(0, ceili((profile.data.heard.size() - 8) / 8.0))
+			_files = ceili(V.missions.size() / 8.0)
+			_archive = profile.data.heard.duplicate()
+			for id in guide.history:
+				if String(id) not in _archive:
+					_archive.append(String(id))
+			_log_pages = 2 + _files + ceili(_archive.size() / 10.0)
+			journal_index = clampi(journal_index, 0, _log_pages - 1)
 			_button(&"BACK")
 			_button(&"LOG_PREV")
 			_button(&"LOG_NEXT")
 		Page.MAP:
-			for id: String in profile.data.unlocked:
-				_button(StringName("GO_" + id + "A"), id + "     " + tr(id))
-			for id: String in profile.data.brakes:
-				_button(StringName("GO_" + id), id + "      " + tr(id))
+			_acts = ceili(V.missions.size() / 3.0)
+			_act = clampi(_act, 0, _acts - 1)
+			for i in range(3):
+				var id := "L%02d" % (3 * _act + i + 1)
+				if id in profile.data.unlocked:
+					_button(StringName("GO_" + id + "A"), id + "     " + tr(id))
+			for id in _trials:
+				var origin := V.trial_mission(id).right(2).to_int() - 1
+				if floori(origin / 3.0) == _act and profile.trial_available(id):
+					_button(StringName("GO_" + id), id + "      " + tr(id))
+			if _acts > 1:
+				_button(&"MAP_PREV")
+				_button(&"MAP_NEXT")
 			_button(&"BACK")
 		Page.PROFILES:
 			for i in range(1, 4):
@@ -199,6 +228,10 @@ func _hover(button: Button) -> void:
 		button.grab_focus()
 
 func _select(key: StringName) -> void:
+	if page == Page.MAP and key in [&"MAP_PREV", &"MAP_NEXT"]:
+		_act = posmod(_act + (-1 if key == &"MAP_PREV" else 1), _acts)
+		display(Page.MAP, session, guide)
+		return
 	if key == &"LOG_PREV" or key == &"LOG_NEXT":
 		journal_index = posmod(journal_index + (-1 if key == &"LOG_PREV" else 1), _log_pages)
 		queue_redraw()
@@ -218,7 +251,16 @@ func _layout() -> void:
 			Page.JOURNAL:
 				xy = Vector2([0, 584, 781][i], 556)
 				dims = Vector2(260 if i == 0 else 183, 46)
-			Page.MAP, Page.PROFILES:
+			Page.MAP:
+				var index := _buttons.size() - i
+				dims = Vector2(414, 49)
+				xy = Vector2(0, 193 + i * 59)
+				if index == 1:
+					xy.y = 542
+				elif _acts > 1 and index <= 3:
+					xy = Vector2((3 - index) * 214.0, 480)
+					dims.x = 200
+			Page.PROFILES:
 				xy = Vector2(0, 190 + i * 61)
 				dims = Vector2(414, 52)
 			Page.COMPLETE:
@@ -309,40 +351,57 @@ func _journal(p: Vector2) -> void:
 			_label("%02d" % (i + 1), pos, 20, TEAL, TITLE)
 			_label(tr("WEAPON_%d" % (i + 1)), pos + Vector2(53, 0), 19, WHITE, TITLE)
 			_label(tr("DESC_%d" % (i + 1)), pos + Vector2(259, 0), 18, MUTED, BODY, 706.0)
-	else:
+	elif journal_index < 2 + _files:
 		var start := (journal_index - 2) * 8
-		var archive: Array = profile.data.heard.duplicate()
-		for id in guide.history:
-			if id not in archive:
-				archive.append(id)
-		if journal_index == 2:
-			for i in range(3):
-				var id := "Z%02d" % (i + 1)
-				var entry := tr(id) if id in profile.data.finds else tr("FILE_MISSING")
-				_label(id, p + Vector2(0, 165 + i * 34), 17, GOLD, TITLE)
-				_label(entry, p + Vector2(65, 165 + i * 34), 18, WHITE, BODY, 885)
-		for i in range(start, mini(start + 8, archive.size())):
-			_label(tr(archive[i]), p + Vector2(0, 279 + (i - start) * 32), 18, MUTED)
+		_label(tr("ARCHIVE") + "    /    %02d  —  %02d" % [profile.data.finds.size(), V.missions.size()],
+				p + Vector2(0, 167), 19, GOLD, TITLE)
+		for i in range(start, mini(start + 8, V.missions.size())):
+			var id := "Z%02d" % (i + 1)
+			var read: bool = id in profile.data.finds
+			var y := 216 + (i - start) * 41
+			_label(id, p + Vector2(0, y), 18, GOLD if read else MUTED, TITLE)
+			_label(tr(id) if read else tr("FILE_MISSING"), p + Vector2(65, y), 19, WHITE if read else MUTED, BODY, 885)
+	else:
+		var start := (journal_index - 2 - _files) * 10
+		_label(tr("LOG_RECORDINGS").to_upper(), p + Vector2(0, 167), 19, TEAL, TITLE)
+		for i in range(start, mini(start + 10, _archive.size())):
+			_label(tr(_archive[i]), p + Vector2(0, 209 + (i - start) * 34), 19, WHITE, BODY, 951)
 
 func _map(p: Vector2) -> void:
 	_label(tr("MAP_HINT"), p + Vector2(0, 159), 19, MUTED)
-	var x := p.x + 482
+	var x := p.x + 524
+	var caption := tr("ACT_%d" % (_act + 1)).to_upper()
+	_label(caption, Vector2(x - 47, p.y + 217), 21, GOLD, TITLE, 467)
+	draw_line(Vector2(x - 30, p.y + 272), Vector2(x - 30, p.y + 465), Color("3b5663"), 3)
 	for i in range(3):
-		var id := "L%02d" % (i + 1)
-		var y := p.y + 211 + i * 98
+		var number := 3 * _act + i + 1
+		var id := "L%02d" % number
+		if not id in V.missions:
+			continue
+		var y := p.y + 278 + i * 96
+		var current: bool = profile.data.checkpoint.begins_with(id)
 		var available: bool = id in profile.data.unlocked
-		_label(id + "    /    " + (tr(id) if available else tr("LOCKED")), Vector2(x, y), 19, WHITE if available else MUTED, TITLE)
+		var node := Vector2(x - 30, y - 6)
+		draw_circle(node, 12, INK)
+		draw_circle(node, 10, TEAL if available else MUTED, false, 3, true)
+		if current:
+			draw_circle(node, 16, GOLD, false, 2, true)
+		if id in profile.data.finished:
+			draw_circle(node, 5, TEAL)
+		_label(id + "    /    " + (tr(id) if available else tr("LOCKED")), Vector2(x, y),
+				19, WHITE if available else MUTED, TITLE, 285)
 		if not available:
 			continue
-		var file := "Z%02d" % (i + 1)
-		_label(tr("FILE_COUNT") + "   " + ("1 / 1" if file in profile.data.finds else "0 / 1"), Vector2(x, y + 33), 16, MUTED)
+		var file := "Z%02d" % number
+		_label(tr("FILE_COUNT") + "   " + ("1 / 1" if file in profile.data.finds else "0 / 1"),
+				Vector2(x, y + 32), 16, MUTED)
 		var category: String = options.values.MODE + ("_ASSIST" if options.assisted() else "")
 		var key := profile.result_key(id, category, session.rules.revision)
 		if profile.data.records.has(key):
 			var record: Dictionary = profile.data.records[key]
-			_label("%s     %06d" % [record.rank, record.points], Vector2(x + 326, y + 1), 20, GOLD, TITLE)
-		draw_line(Vector2(x, y + 57), Vector2(x + 464, y + 57), Color("36515e"))
-	_label(tr("CHECKPOINT") + "   " + profile.data.checkpoint, Vector2(x, p.y + 537), 19, TEAL, TITLE)
+			_label("%s    %06d" % [record.rank, record.points], Vector2(x + 309, y), 19, GOLD, TITLE)
+		draw_line(Vector2(x, y + 53), Vector2(x + 442, y + 53), Color("36515e"))
+	_label(tr("CHECKPOINT") + "   " + profile.data.checkpoint, Vector2(x, p.y + 577), 19, TEAL, TITLE)
 
 func _time(seconds: int) -> String:
 	return "%02d:%02d" % [floori(seconds / 60.0), seconds % 60]
@@ -364,7 +423,7 @@ func _result(p: Vector2) -> void:
 		_label(fields[i], Vector2(x, p.y + 172 + i * 40), 19, MUTED)
 		_label(values[i], Vector2(x + 273, p.y + 172 + i * 40), 20, WHITE, TITLE)
 	_label("K   " + tr("K_" + id), Vector2(x, p.y + 348), 17, TEAL if grade.special else MUTED, BODY, 506)
-	_label(tr("ARCHIVE") + "   %d / 3       R   %d / 1" % [profile.data.finds.size(), profile.data.brakes.size()], Vector2(x, p.y + 387), 18, GOLD)
+	_label(tr("ARCHIVE") + "   %d / %d       R   %d / %d" % [profile.data.finds.size(), V.missions.size(), profile.data.brakes.size(), _trials.size()], Vector2(x, p.y + 387), 18, GOLD)
 	var i := 0
 	for line: String in V.decks[session.stage].get("outro", []):
 		_label(tr(line), Vector2(x, p.y + 448 + i * 37), 17, WHITE, BODY, 512)

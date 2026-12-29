@@ -42,6 +42,10 @@ func _init(session: GameSession, data: Dictionary) -> void:
 	last_safe = deck.spawn.global_position
 	objective = V.objective(deck.key)
 	spec = V.decks[deck.key]
+	if V.chapter(deck.key) == "L05":
+		game.tools.chained.connect(_chain)
+	if deck.key == "L05B":
+		game.tools.discharge = AirDecks.drain
 	steps = V.steps(deck.key)
 	calm = not deck.free_mode and not deck.trial and spec.waves.is_empty()
 	if V.grant(deck.key):
@@ -341,17 +345,28 @@ func strike(zone: Object, amount: int) -> void:
 			done[id] = true
 		return
 
-func _support() -> void:
-	for enemy in game.enemies:
-		if enemy.kind != Runner.Kind.ROLLER or enemy.state != Runner.State.RECOVER or not enemy.is_on_wall():
+func _chain(targets: int) -> void:
+	if targets >= rules.arc_damage.size():
+		game.meter.special = true
+
+func support_impact(enemy: Runner) -> void:
+	# Read this collision before the damage queue can retire the roller. Hitting
+	# another machine near the column is not a valid strike against the support.
+	if enemy.state != Runner.State.RECOVER or enemy.until != game.tick + rules.roller_open:
+		return
+	for i in range(enemy.get_slide_collision_count()):
+		var impact := enemy.get_slide_collision(i)
+		if impact.get_collider() != deck.geometry:
 			continue
-		if absf(enemy.position.x) < 3.35 and absf(enemy.position.z + 18) < 3.35:
+		var index := impact.get_collider_shape_index()
+		var owner := deck.geometry.shape_find_owner(index)
+		var shape := deck.geometry.shape_owner_get_owner(owner)
+		if shape and shape.has_meta(&"pillar"):
 			strike(deck.destructibles.CASING.zone, V.casing_hp)
 			game.meter.special = true
+			return
 
 func update(cmd: CommandFrame) -> void:
-	if deck.key == "L04B" and not done.has("CASING"):
-		_support()
 	if deck.key == "R2":
 		_dry_steps(cmd)
 	elif hero.grounded and hero.global_position.y > -0.1:

@@ -57,6 +57,8 @@ func _box(role: StringName, at: Vector3, size: Vector3, rot := Vector3.ZERO, hos
 	shape.size = size
 	var volume := CollisionShape3D.new()
 	volume.shape = shape
+	if role == &"PILLAR":
+		volume.set_meta(&"pillar", true)
 	volume.position = at
 	volume.rotation = rot
 	anchor.add_child(volume)

@@ -202,7 +202,7 @@ func _indicator(point: Vector3, tint: Color, beacon: bool) -> void:
 
 func _crosshair() -> void:
 	var tint := WHITE
-	if (game.room and game.aiming_at in [game.room.brake, game.room.rivet]) or (game.arena and game.aiming_at in game.arena.targets):
+	if (game.room and game.aiming_at in [game.room.brake, game.room.rivet]) or (game.arena and game.aiming_at is Area3D and game.aiming_at in game.arena.targets):
 		tint = TEAL
 	var victim := game.hits.find(game.aiming_at)
 	if victim:
@@ -294,7 +294,7 @@ func _campaign() -> void:
 			head = tr("BREAK") + "   %.1f" % ((director.next_wave - game.tick) / 60.0)
 		subtitle = tr("FREE").to_upper() + "    /    %06d" % game.score
 	elif deck.trial:
-		subtitle = game.stage + "    /    " + tr(game.stage).to_upper() + "    /    %d / 3" % op.lane
+		subtitle = game.stage + "    /    " + tr(game.stage).to_upper() + "    /    %d / 3" % (op.contacts if game.stage == "R2" else op.lane)
 	elif director.armed:
 		head = tr("WAVES").to_upper() + "   %d / %d" % [director.wave, GameSession.V.decks[game.stage].waves.size()]
 	if not op.boss or op.boss.hp <= 0:
@@ -370,6 +370,29 @@ func _boss() -> void:
 		var at := Vector2(x + length * point, 63)
 		draw_line(at, at + Vector2.UP * 12, INK, 5)
 		draw_line(at, at + Vector2.UP * 12, WARM, 2)
+	# Port and starboard are reversed in the boss's local frame.
+	var zones := boss.components()
+	for i in range(1, zones.size()):
+		var part := zones[i]
+		var left := part.position.x > 0
+		var p := Vector2(x - 22 if left else x + length + 22, 52)
+		var available := part.collision_layer != 0
+		var remaining := 1.0
+		if boss is Weighmaster:
+			available = available and game.tick >= boss.lock_until
+		elif boss is Drydock:
+			remaining = float(boss.seals[i - 1]) / boss.rules.dock_nozzle_hp
+		draw_circle(p, 15, INK)
+		draw_circle(p, 11, Color("716161"), false, 2, true)
+		if available:
+			draw_arc(p, 11, -PI * 0.5, -PI * 0.5 + TAU * remaining, 32, GOLD, 3, true)
+			if boss is Weighmaster:
+				_type(str(2 - i), p.x - 4, p.y + 5, 13, WARM, TITLE)
+			else:
+				draw_circle(p, 4, WARM)
+		else:
+			for h in [-1, 1]:
+				draw_line(p - Vector2(h * 6, 6), p + Vector2(h * 6, 6), MUTED, 2, true)
 	var move := boss.warning_key(game.tick)
 	if not move.is_empty():
 		var text := tr(move).to_upper()

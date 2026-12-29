@@ -219,9 +219,9 @@ func _aim() -> void:
 	if room:
 		near_panel = (room.manual_enabled or replay) and not receiver.opened and room.panel_in_reach(hero, query, rules.use_distance)
 
-func _mechanism(zone: Object) -> void:
+func _mechanism(zone: Object, amount: int) -> void:
 	if not room:
-		operation.strike(zone, rules.rivet_damage)
+		operation.strike(zone, amount)
 		return
 	if zone == room.rivet:
 		room.break_rivet()
@@ -411,6 +411,8 @@ func _move(cmd: CommandFrame, dt: float) -> PlayerMotor.Motion:
 	var motion := hero.step(cmd, dt)
 	for enemy in enemies:
 		enemy.step(tick, dt, hero, motion)
+		if stage == "L04B" and enemy.kind == Runner.Kind.ROLLER and enemy.is_on_wall():
+			operation.support_impact(enemy)
 	if room:
 		room.update_position(hero)
 	if hero.global_position.y < -6.0:
