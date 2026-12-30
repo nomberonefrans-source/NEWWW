@@ -46,6 +46,19 @@ func _fight(frame: CommandFrame, game: GameSession) -> void:
 		return
 	_quiet = 0
 	var point := machine.centre()
+	if machine is RescueCrane:
+		var boom := machine as RescueCrane
+		if boom.exposed_until > game.tick:
+			point = boom.eye.global_position
+		elif game.tick >= boom.lock_until:
+			point = boom.hands[0].global_position
+		_boss_move(frame, game, point)
+		if boom.caught and boom.until - game.tick <= 4:
+			frame.look = _look(hero, boom.hands[boom.selection].global_position)
+			frame.pressed[&"palm"] = true
+		if boom.wave > 0 and absf(hero.global_position.distance_to(boom.ground) - boom.wave) <= 2.7:
+			frame.pressed[&"jump"] = true
+		return
 	if machine is Drydock:
 		var pump: Drydock = machine
 		if pump.exposed_until > game.tick:
@@ -139,7 +152,13 @@ func command(game: GameSession) -> CommandFrame:
 	var op := game.operation
 	var deck := game.arena
 	var h := game.hero
-	if game.stage == "L04A" and not op.current_step().is_empty():
+	if game.stage == "L07A" and not op.used.has("WINDOW"):
+		_walk_to(frame, game, Deck.p(-5.8, 10), deck.markers.WINDOW)
+		if op.knock_at >= 0 and game.tick - op.knock_at >= Deck.V.knock_interval * 2:
+			frame.pressed[&"palm"] = true
+	elif logs and game.stage == "L07A" and not op.used.has("Z07"):
+		_interact(frame, game, "Z07")
+	elif game.stage == "L04A" and not op.current_step().is_empty():
 		_interact(frame, game, op.current_step())
 	elif not op.pickup.is_empty() and not op.used.has(op.pickup):
 		_interact(frame, game, op.pickup)
@@ -175,6 +194,21 @@ func command(game: GameSession) -> CommandFrame:
 		_route(frame, game, [Deck.p(-6, 28), Deck.p(-6, 21.5)], "Z05")
 	elif logs and game.stage == "L06C" and not op.used.has("Z06"):
 		_route(frame, game, [Deck.p(0, 1), Deck.p(-16.5, 0.55), Deck.p(-16.5, 8, 3), Deck.p(-16.5, 25, 3)], "Z06")
+	elif game.stage == "L07C" and not deck.opened:
+		_route(frame, game, [Deck.p(5.7, 7), Deck.p(5.7, 25, 1)], "ASSEMBLY")
+	elif game.stage == "L08B" and not op.used.has("RELAY_L"):
+		_route(frame, game, [Deck.p(0, 0.65), Deck.p(-17, 0.65), Deck.p(-17, 12, 4)], "RELAY_L")
+	elif game.stage == "L08B" and not op.used.has("RELAY_R"):
+		_route(frame, game, [Deck.p(-17, 2, 0.74), Deck.p(-17, 0.66), Deck.p(17, 0.66), Deck.p(17, 12, 4)], "RELAY_R")
+	elif logs and game.stage == "L08B" and not op.used.has("Z08"):
+		if h.position.z > -27.79:
+			_walk_to(frame, game, Deck.p(16.4, 28, 4))
+		else:
+			_interact(frame, game, "Z08")
+			if h.position.x < 15.31 and h.grounded and h.position.y < 4.5:
+				frame.pressed[&"jump"] = true
+	elif logs and game.stage == "L09B" and not op.used.has("Z09"):
+		_route(frame, game, [Deck.p(-15, 4), Deck.p(-15, 27)], "Z09")
 	elif game.stage == "R2" and op.contacts < 3:
 		_trial_climb(frame, game)
 	elif not deck.opened:

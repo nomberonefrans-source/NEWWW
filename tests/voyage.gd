@@ -67,7 +67,11 @@ func _finish() -> void:
 		var expected := 0
 		for wave: Array in spec.waves:
 			expected += wave.size()
-		_check(game.meter.kills == kills + expected, "machine count")
+		_check(witness.size() >= expected and game.meter.kills == kills + witness.size(), "machine count including children")
+		if key == "L07A":
+			_check(game.operation.replied_at - game.operation.knock_at < V.response_ticks and game.operation.done.has("TESTIMONY"), "response and lens")
+		if key == "L09C":
+			_check(game.operation.used.has("TOKEN"), "automatic key on exit")
 		if spec.has("note"):
 			_check(spec.note in notes, "archive unavailable")
 		if key == "R2":

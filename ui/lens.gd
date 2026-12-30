@@ -47,6 +47,15 @@ func attach(game: GameSession, prefs: GameOptions) -> void:
 		"L06", "R2":
 			env.ambient_light_color = Color("abd3dd")
 			env.fog_light_color = Color("47949f")
+		"L07":
+			env.ambient_light_color = Color("d5adae")
+			env.fog_light_color = Color("8d4932")
+		"L08":
+			env.ambient_light_color = Color("8fb5ce")
+			env.fog_light_color = Color("3f7d83")
+		"L09":
+			env.ambient_light_color = Color("a2b0e1")
+			env.fog_light_color = Color("283873")
 	env.fog_sun_scatter = 0.045
 	env.glow_bloom = 0.026
 	env.glow_strength = 0.88

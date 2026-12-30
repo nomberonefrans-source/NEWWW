@@ -16,6 +16,8 @@ extends Resource
 @export var casing_hp := 60
 @export var ladder_misses := 2
 @export var step_misses := 3
+@export var response_ticks := 360
+@export var knock_interval := 17
 @export var step_radius := 2.75
 
 func valid(room: String) -> bool:
@@ -50,7 +52,7 @@ func on_entry(room: String) -> Array:
 	return decks[room].get("tools", [])
 
 func trials(room: String) -> bool:
-	return room.begins_with("R")
+	return decks.has(room) and room.begins_with("R")
 
 func objective(room: String) -> String:
 	return decks[room].get("task", "")

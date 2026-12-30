@@ -56,6 +56,6 @@ for fps in 30 60 120 144 165 240 360 500; do
 done
 run_case '0 failed' --fixed-fps 60 --quit-after 10 tests/bench.tscn
 run_case '0 failed' --fixed-fps 60 --quit-after 13000 tests/lesson.tscn
-run_case '0 failed' --fixed-fps 60 --quit-after 46000 tests/voyage.tscn
+run_case '0 failed' --fixed-fps 60 --quit-after 110000 tests/voyage.tscn
 run_case '0 failed' --fixed-fps 30 --quit-after 22000 tests/stress.tscn
 printf '%s\n' "PASS | KEELBREAK"

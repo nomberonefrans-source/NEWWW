@@ -10,6 +10,8 @@ const Hull := preload("res://actors/enemies/art/dock_workers.gd")
 const DockRig := preload("res://actors/enemies/art/drydock_rig.gd")
 const Rigging := preload("res://actors/enemies/art/riggers.gd")
 var rigging: Rigging
+const CraneRig := preload("res://actors/enemies/art/crane_rig.gd")
+var crane: CraneRig
 var shell: Hull
 var dock: DockRig
 var brine: Node3D
@@ -30,6 +32,9 @@ func build(enemy: Runner) -> void:
 		Runner.Kind.SCALE:
 			balance = Balance.new()
 			balance.build(machine)
+		Runner.Kind.CRANE:
+			crane = CraneRig.new()
+			crane.build(machine)
 		Runner.Kind.DRYDOCK:
 			dock = DockRig.new()
 			dock.build(machine)
@@ -79,6 +84,10 @@ func _status() -> void:
 	b.finish()
 
 func dispose() -> void:
+	if crane and is_instance_valid(machine) and machine.hp == 0:
+		brine.visible = false
+		spike.visible = false
+		crane.kneel()
 	if balance:
 		balance.dispose()
 
@@ -102,6 +111,8 @@ func sync(tick: int) -> void:
 	if alarm:
 		alarm.visible = warning and not machine.boss
 		alarm.scale = Vector3.ONE * (1.16 - fraction * 0.37)
+	if crane:
+		crane.sync(tick, fraction)
 	if dock:
 		dock.sync(tick, fraction)
 	if shell:

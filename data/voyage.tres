@@ -10,7 +10,10 @@ missions = {
 "L03": {"goal": 2650, "seconds": 255, "after": "L04A"},
 "L04": {"goal": 3500, "seconds": 280, "after": "L05A"},
 "L05": {"goal": 3900, "seconds": 310, "after": "L06A"},
-"L06": {"goal": 3000, "seconds": 330, "after": ""}
+"L06": {"goal": 3000, "seconds": 330, "after": "L07A"},
+"L07": {"goal": 3650, "seconds": 290, "after": "L08A"},
+"L08": {"goal": 4300, "seconds": 330, "after": "L09A"},
+"L09": {"goal": 3300, "seconds": 340, "after": ""}
 }
 costs = PackedInt32Array(0, 1, 2, 2, 3, 3, 5, 3, 5, 3, 4, 5, 6, 0, 0, 0, 0)
 decks = {
@@ -32,6 +35,15 @@ decks = {
 "L06A": {"size": Vector3(24, 30, 14), "next": "L06B", "waves": [[3, 3, 3, 2]], "ports": "N", "tools": [1, 2, 3, 4], "hook": true, "intro": ["POOL_TAPE", "IVA_DEPTH"]},
 "L06B": {"size": Vector3(34, 32, 14), "next": "L06C", "waves": [[8, 2, 2, 1], [5, 6, 3]], "ports": "WE", "tools": [1, 2, 3, 4], "hook": true, "task": "DIVERT", "intro": ["TIM_BYPASS"]},
 "L06C": {"size": Vector3(40, 44, 20), "waves": [[14]], "ports": "", "tools": [1, 2, 3, 4], "boss": true, "location": Vector3(0, 39, 7), "hook": true, "trial": "R2", "return_at": Vector3(17.3, 33, 3), "note": "Z06", "intro": ["BRAM_POOL"], "outro": ["TIM_HEADCOUNT", "ADA_BLOCK", "IVA_TAKE_ME"]},
+"L07A": {"size": Vector3(16, 38, 10), "next": "L07B", "waves": [], "ports": "", "tools": [1,2,3,4], "grant": 5, "hook": true, "task": "TESTIMONY", "steps": ["W5","TESTIMONY"], "note": "Z07", "intro": ["TIM_KNOCK"]},
+"L07B": {"size": Vector3(32, 36, 15), "next": "L07C", "waves": [[9,2,2,4],[10,3,7]], "ports": "NW", "tools": [1,2,3,4,5], "hook": true, "intro": ["IVA_WIRE"]},
+"L07C": {"size": Vector3(36, 34, 14), "waves": [[8,9,5,2],[6,7,3,3]], "ports": "EN", "tools": [1,2,3,4,5], "hook": true, "task": "ASSEMBLY", "outro": ["TIM_SLEEVE","IVA_SLEEVE","TIM_SLEEVE_2"]},
+"L08A": {"size": Vector3(28,34,14), "next": "L08B", "waves": [[11,1,1,1,2]], "ports": "NW", "tools": [1,2,3,4,5], "hook": true, "intro": ["TIM_FLOATS","TIM_IGNITION"]},
+"L08B": {"size": Vector3(40,40,18), "next": "L08C", "waves": [[10,5,3,3],[11,8,9]], "ports": "NS", "tools": [1,2,3,4,5], "hook": true, "task": "FLOATS", "steps": ["RELAY_L","RELAY_R"], "note": "Z08", "intro": ["TIM_CIRCUIT"]},
+"L08C": {"size": Vector3(36,38,16), "waves": [[6,6,7],[11,4,2,2]], "ports": "EW", "tools": [1,2,3,4,5], "hook": true, "task": "CONNECT", "outro": ["TIM_IF","IVA_IF","RADIO_CUT"]},
+"L09A": {"size": Vector3(30,28,12), "next": "L09B", "waves": [[9,9,2,3]], "ports": "EN", "tools": [1,2,3,4,5], "hook": true, "intro": ["ADA_SEVEN","ADA_WATER","IVA_WEEK"]},
+"L09B": {"size": Vector3(36,38,16), "next": "L09C", "waves": [[8,11,7],[10,4,4,2]], "ports": "NW", "tools": [1,2,3,4,5], "hook": true, "task": "PONTOON", "note": "Z09", "intro": ["IVA_HARNESS"]},
+"L09C": {"size": Vector3(42,42,20), "waves": [[15]], "ports": "", "tools": [1,2,3,4,5], "hook": true, "boss": true, "location": Vector3(0,30,3.2), "intro": ["ADA_ON_ME"], "outro": ["ADA_A_WEEK","ADA_BATON"]},
 "R1": {"size": Vector3(18, 42, 10), "waves": [], "tools": [1, 2], "task": "TRIAL", "ports": ""},
 "R2": {"size": Vector3(22, 42, 16), "waves": [], "tools": [1, 2, 3, 4], "task": "TRIAL", "hook": true, "ports": ""},
 "FREE": {"size": Vector3(54, 64, 22), "waves": [], "tools": [1, 2, 3, 4, 5, 6], "hook": true, "ports": "NEWS"}

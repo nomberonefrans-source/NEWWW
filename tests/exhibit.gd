@@ -108,6 +108,10 @@ func _examine(id: String, game: GameSession, rig: RigArt) -> void:
 			deck.open()
 			rig.sync()
 			_check(rig.gallery.tenants.visible and rig.exit.visible, "residents in windows")
+		"L07A":
+			_window(game)
+		"L09C":
+			_rescue(game)
 		"R2":
 			_check(rig.gallery.lamps[0].visible and not op.receiver, "first dry step")
 			op.contacts = 1
@@ -124,3 +128,73 @@ func _restart() -> void:
 	_check(main.rigs.fittings.lights.VALVE_2.visible and main.rigs.fittings.lights.VALVE_3.visible,
 			"lights survive restart")
 	_check(not main.rigs.fittings.lights.VALVE_1.visible and not main.game.arena.opened, "no shortcut")
+
+func _window(game: GameSession) -> void:
+	var op := game.operation
+	var hero := game.hero
+	var count := []
+	game.cue.connect(func(id: StringName, _at: Vector3):
+		if id == &"knock": count.append(id))
+	hero.warp(Deck.p(0, 10))
+	for age in range(V.knock_interval * 2 + 1):
+		op._doorstep(CommandFrame.new(age))
+	var palm := CommandFrame.new(V.knock_interval * 2 + 1)
+	palm.pressed[&"palm"] = true
+	op._doorstep(palm)
+	_check(count.size() == 3 and not op.used.has("WINDOW"), "three knocks, no reply from afar")
+	op._interact("W5")
+	_check(not op.can_use("TESTIMONY") and not op.done.has(op.objective), "weapon alone cannot open camera")
+	hero.warp(Deck.p(-5.8, 10))
+	hero.yaw.rotation.y = PI * 0.5
+	op._doorstep(palm)
+	_check(op.replied_at == palm.tick and op.can_use("TESTIMONY"), "answer through glass")
+	op.used.erase("WINDOW")
+	op._doorstep(CommandFrame.new(V.response_ticks - 1))
+	_check(not op.used.has("WINDOW"), "wait full six seconds")
+	op._doorstep(CommandFrame.new(V.response_ticks))
+	op._interact("TESTIMONY")
+	_check(op.replied_at == V.response_ticks and op.done.has(op.objective), "automatic reply and signature")
+
+func _rescue(game: GameSession) -> void:
+	var crane := game.operation.boss as RescueCrane
+	var hero := game.hero
+	var r := game.rules
+	hero.warp(Deck.p(0, 15))
+	crane.decide(crane.until, hero, game.query)
+	var trigger := crane.until
+	crane.decide(trigger - 1, hero, game.query)
+	_check(not crane.caught and crane._inside(), "fixed corridor")
+	crane.decide(trigger, hero, game.query)
+	_check(crane.caught and hero.wind.length() > 0, "caught")
+	crane.decide(crane.until - 1, hero, game.query)
+	_check(hero.wind.length() <= r.crane_grab_length * 60.0 / r.crane_drag + 0.001, "bounded last tick")
+	hero.hook.anchor = game.arena.rings[0]
+	crane.decide(crane.until, hero, game.query)
+	_check(not crane.caught and not crane.pending_hit and hero.wind.is_zero_approx(), "hook escapes")
+	hero.hook.release(crane.until)
+	crane._cursor = 0
+	crane.decide(crane.until, hero, game.query)
+	crane.decide(crane.until, hero, game.query)
+	game.tick = crane.until - 1
+	crane.decide(game.tick, hero, game.query)
+	hero.yaw.rotation.y = hero.camera.global_position.direction_to(crane.hands[crane.selection].global_position).signed_angle_to(Vector3.FORWARD, Vector3.DOWN)
+	game.palm.started = game.tick
+	game._glove()
+	_check(game.meter.special and not crane.caught and game.palm.counter == 1, "parry, release and K9")
+	_check(crane.exposed_until == game.tick + r.crane_reveal and crane.eye.position.z < 0, "motor forward")
+	var again := crane.lock_until
+	crane.hit_part(crane.hands[0], 160, again - 1)
+	_check(crane.lock_until == again and crane.hand_load[0] == 0, "brace cooldown")
+	crane.hit_part(crane.hands[0], 120, again)
+	crane.hit_part(crane.hands[1], 40, again + 1)
+	crane.hit_part(crane.hands[0], 40, again + r.crane_window)
+	_check(crane.hand_load[0] == 40 and crane.hand_load[1] == 40, "separate rolling windows")
+	crane.hit_part(crane.hands[0], 120, again + r.crane_window + 1)
+	_check(crane.lock_until > again + r.crane_window, "second brace")
+	crane.wire.show_line(0, 1, Deck.p(-6, 15, 1), Deck.p(6, 15, 1), 36)
+	crane.wave = 2
+	crane.hurt(crane.hp)
+	game._cleanup()
+	game.operation.update(CommandFrame.new(game.tick))
+	_check(crane.wire.expires < 0 and crane.wave < 0 and crane.hands[0].collision_layer == 0 and game.arena.opened,
+			"crane retired, passage open")

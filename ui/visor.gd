@@ -380,6 +380,9 @@ func _boss() -> void:
 		var remaining := 1.0
 		if boss is Weighmaster:
 			available = available and game.tick >= boss.lock_until
+		elif boss is RescueCrane:
+			available = available and game.tick >= boss.lock_until
+			remaining = 1.0 - float(boss.hand_load[i - 1]) / boss.rules.crane_hand_hp
 		elif boss is Drydock:
 			remaining = float(boss.seals[i - 1]) / boss.rules.dock_nozzle_hp
 		draw_circle(p, 15, INK)

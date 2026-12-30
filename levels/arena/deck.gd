@@ -160,7 +160,10 @@ func _layout() -> void:
 		"FREE":
 			_outside()
 		_:
-			AirDecks.lay(self)
+			if key.left(3) in ["L07", "L08", "L09"]:
+				preload("res://levels/arena/habitat.gd").lay(self)
+			else:
+				AirDecks.lay(self)
 
 func deploy(value: bool) -> void:
 	deployed = value

@@ -1319,3 +1319,264 @@ msgstr "Сбей тягу крюком за тяжёлую опору или о�
 
 msgid "TIP_12"
 msgstr "Верни бусину в горло между веером и лучом. Тогда откроется глаз."
+
+msgid "L07"
+msgstr "Квартиранты"
+
+msgid "L08"
+msgstr "Спасательный плот"
+
+msgid "L09"
+msgstr "Поднимать вдвоём"
+
+msgid "ACT_3"
+msgstr "Здесь живут"
+
+msgid "SIGN_L07A"
+msgstr "ДОМ 0"
+
+msgid "SIGN_L07B"
+msgstr "СВЯЗЬ"
+
+msgid "SIGN_L07C"
+msgstr "СОБРАНИЕ"
+
+msgid "SIGN_L08A"
+msgstr "АВАРИЙНЫЙ ЗАПАС"
+
+msgid "SIGN_L08B"
+msgstr "БАЛЛОНЫ"
+
+msgid "SIGN_L08C"
+msgstr "ПОДЖИГ"
+
+msgid "SIGN_L09A"
+msgstr "ПАРНЫЙ ПРИВОД"
+
+msgid "SIGN_L09B"
+msgstr "СТОПОРЫ"
+
+msgid "SIGN_L09C"
+msgstr "ТАКЕЛАЖ"
+
+msgid "Z07"
+msgstr "«Тим. Рукав 42. Через год перемерить. Через год перемерить»."
+
+msgid "Z08"
+msgstr "«Четыре баллона. Испытано на трёх. Четвёртый оставили для нас»."
+
+msgid "Z09"
+msgstr "«Одному справляться с краном запрещено. Второй оператор имеет право сказать “хватит”»."
+
+msgid "TIM_KNOCK"
+msgstr "ТИМ   •   Три стука в раму. Так здесь спрашивают, есть ли кто дома."
+
+msgid "IVA_HERE"
+msgstr "ИВА   •   Я здесь."
+
+msgid "IVA_TESTIMONY"
+msgstr "ИВА   •   Я Ива Ренн. Вывоз подписала я."
+
+msgid "IVA_SIGNED"
+msgstr "ИВА   •   Машины за вами не приходили."
+
+msgid "IVA_WIRE"
+msgstr "ИВА   •   Вижу стойки. Перейду поверху."
+
+msgid "TIM_SLEEVE"
+msgstr "ТИМ   •   Помните, вы мне рукав для жилета мерили? Сколько было?"
+
+msgid "IVA_SLEEVE"
+msgstr "ИВА   •   Сорок два."
+
+msgid "TIM_SLEEVE_2"
+msgstr "ТИМ   •   Трубу я выбрал, чтобы не забыть."
+
+msgid "TIM_FLOATS"
+msgstr "ТИМ   •   Четыре баллона. Смотри, от клапанов к рации один кабель."
+
+msgid "TIM_IGNITION"
+msgstr "ТИМ   •   Если я заберу его на поджиг, дальше слышать друг друга не будем."
+
+msgid "TIM_CIRCUIT"
+msgstr "ТИМ   •   Рубильники спарены. По одному на борт."
+
+msgid "TIM_IF"
+msgstr "ТИМ   •   Если сработает, скажите хоть что-ни…"
+
+msgid "IVA_IF"
+msgstr "ИВА   •   Тим?"
+
+msgid "RADIO_CUT"
+msgstr "СВЯЗЬ   •   Шум в трубе. Один стук."
+
+msgid "ADA_SEVEN"
+msgstr "АДА   •   Я подписывала продление семь раз."
+
+msgid "ADA_WATER"
+msgstr "АДА   •   Подними я тревогу, вас бы выселили в воду. Ты помнишь?"
+
+msgid "IVA_WEEK"
+msgstr "ИВА   •   Я помню, что ты сказала через неделю."
+
+msgid "IVA_HARNESS"
+msgstr "ИВА   •   Это моё кресло. Она так и не переставила ремни."
+
+msgid "ADA_ON_ME"
+msgstr "АДА   •   Ренн, помнишь команды связки?"
+
+msgid "ADA_A_WEEK"
+msgstr "АДА   •   Я сказала, что через неделю закончим."
+
+msgid "ADA_BATON"
+msgstr "АДА   •   Держи ключ. Теперь договори за меня."
+
+msgid "K_L07"
+msgstr "Оборви связь Швеи резонатором"
+
+msgid "K_L08"
+msgstr "Отбей удар Сборщика"
+
+msgid "K_L09"
+msgstr "Отбей захват крана"
+
+msgid "USE_WINDOW"
+msgstr "Ответь ударом по стеклу"
+
+msgid "USE_W5"
+msgstr "Забрать молот"
+
+msgid "USE_TESTIMONY"
+msgstr "Развернуть акт перед камерой"
+
+msgid "USE_ASSEMBLY"
+msgstr "Разблокировать камеру"
+
+msgid "USE_RELAY_L"
+msgstr "Замкнуть левую пару"
+
+msgid "USE_RELAY_R"
+msgstr "Замкнуть правую пару"
+
+msgid "USE_CONNECT"
+msgstr "Вставить запасной разъём"
+
+msgid "USE_PONTOON"
+msgstr "Снять стопоры понтонов"
+
+msgid "USE_TOKEN"
+msgstr "Забрать жетон Ады"
+
+msgid "GOAL_WINDOW"
+msgstr "Кто там, за стеклом?"
+
+msgid "GOAL_W5"
+msgstr "Возьми формовочный молот"
+
+msgid "GOAL_TESTIMONY"
+msgstr "Покажи акт жильцам"
+
+msgid "GOAL_ASSEMBLY"
+msgstr "Открой канал собрания"
+
+msgid "GOAL_RELAY_L"
+msgstr "Запитай левый борт"
+
+msgid "GOAL_RELAY_R"
+msgstr "Запитай правый борт"
+
+msgid "GOAL_CONNECT"
+msgstr "Запусти поджиг"
+
+msgid "GOAL_PONTOON"
+msgstr "Освободи понтоны"
+
+msgid "TIP_WIRE"
+msgstr "Бей по красной стойке или прыгай"
+
+msgid "TIP_CRADLE"
+msgstr "Стреляй в открытую крышку"
+
+msgid "TIP_ORGAN"
+msgstr "Верни бусину в горло органа"
+
+msgid "BOSS_15"
+msgstr "Вторая рука"
+
+msgid "CAUSE_15"
+msgstr "Спасательный кран"
+
+msgid "TIP_15"
+msgstr "Бей в одну кисть, пока кран не упрётся ей в пол. Двигатель откроется спереди."
+
+msgid "ADA_DRINK"
+msgstr "АДА   •   Скажи, что у тебя есть вода для восемнадцати тысяч."
+
+msgid "IVA_DRINK"
+msgstr "ИВА   •   А ты скажи, куда деть четыреста семнадцать."
+
+msgid "ADA_HOLD"
+msgstr "АДА   •   Держи!"
+
+msgid "ADA_TRADE"
+msgstr "АДА   •   Меняемся!"
+
+msgid "ADA_SLACK"
+msgstr "АДА   •   Слабину!"
+
+msgid "ADA_CAB"
+msgstr "АДА   •   Ко мне!"
+
+msgid "TIP_HAND"
+msgstr "Сосредоточь огонь на одной кисти"
+
+msgid "TIP_PULL"
+msgstr "Зацепись крюком за кольцо"
+
+msgid "TIP_HOLD"
+msgstr "Выйди из коридора захвата"
+
+msgid "TIP_CAB"
+msgstr "Выйди из круга и прыгни через волну"
+
+msgid "TIP_MOTOR"
+msgstr "Бей в открытый двигатель"
+
+msgid "TENANT_HOME"
+msgstr "КВАРТИРА"
+
+msgid "TENANT_PANEL"
+msgstr "ПРЯМОЙ ЭФИР"
+
+msgid "TENANT_NOTE"
+msgstr "ПЕРЕСЕЛЕНИЕ"
+
+msgid "TENANT_ASSEMBLY"
+msgstr "СОВЕТ ДОМА"
+
+msgid "TENANT_L"
+msgstr "ЛЕВЫЙ БОРТ"
+
+msgid "TENANT_R"
+msgstr "ПРАВЫЙ БОРТ"
+
+msgid "TENANT_CONNECT"
+msgstr "ПОДЖИГ"
+
+msgid "TENANT_PONTOON"
+msgstr "ПОНТОНЫ"
+
+msgid "TENANT_ADA"
+msgstr "АДА КЕРН"
+
+msgid "TENANT_IVA"
+msgstr "ИВА РЕНН"
+
+msgid "TENANT_SIGNAL"
+msgstr "СВЯЗЬ"
+
+msgid "TENANT_PAST"
+msgstr "ТИМ  /  42"
+
+msgid "TENANT_TUG"
+msgstr "СПАСАТЕЛЬНАЯ СЛУЖБА"

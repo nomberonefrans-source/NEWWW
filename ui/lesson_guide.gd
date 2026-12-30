@@ -186,6 +186,12 @@ func _mission() -> void:
 		else:
 			_prompt(0, &"GOAL_FREE", &"")
 		return
+	if game.stage == "L07A" and not op.used.has("WINDOW"):
+		if op.knock_at >= 0 and t >= op.knock_at + GameSession.V.knock_interval * 2 and op.by_window():
+			_prompt(0, &"GOAL_WINDOW", &"USE_WINDOW", deck.markers.WINDOW, router.binding(&"palm"))
+		else:
+			_prompt(0, &"GOAL_WINDOW", &"APPROACH", deck.markers.WINDOW)
+		return
 	if not op.focus.is_empty():
 		var code := op.focus
 		var action := "USE_" + code
@@ -234,6 +240,15 @@ func _mission() -> void:
 			elif enemy.kind == Runner.Kind.CAISSON and enemy.state == Runner.State.WINDUP:
 				action = &"TIP_PRESS"
 				button = router.binding(&"jump")
+			elif enemy.kind == Runner.Kind.COMPASS and enemy.wire.expires > t:
+				action = &"TIP_WIRE"
+			elif enemy.kind == Runner.Kind.NEST and enemy.eye.collision_layer:
+				action = &"TIP_CRADLE"
+			elif enemy.kind == Runner.Kind.COLLECTOR and enemy.state == Runner.State.SALVO:
+				action = &"DO_PARRY"
+				button = router.binding(&"palm")
+			elif enemy.kind == Runner.Kind.ORGAN and enemy.state == Runner.State.SALVO:
+				action = &"TIP_ORGAN"
 			elif enemy.guarded(t):
 				action = &"TIP_SEAM"
 			elif enemy.kind == Runner.Kind.SIGNAL and enemy.state == Runner.State.WINDUP:
@@ -253,7 +268,7 @@ func _mission() -> void:
 			_prompt(2, &"GOAL_COMBAT", action, target, button)
 		return
 	match task:
-		"PIPE", "FLOW", "DIVERT":
+		"PIPE", "FLOW", "DIVERT", "ASSEMBLY", "PONTOON", "CONNECT":
 			_prompt(3, StringName("GOAL_" + task), &"APPROACH", deck.markers[task])
 		"CASING":
 			var zone: Area3D = deck.destructibles.CASING.zone

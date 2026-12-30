@@ -5,6 +5,7 @@ extends RefCounted
 const V := preload("res://data/voyage.tres")
 const MACHINE := preload("res://actors/enemies/runner.tscn")
 const SCALE := preload("res://actors/enemies/weighmaster.gd")
+const CRANE := preload("res://actors/enemies/crane.gd")
 const DOCK := preload("res://actors/enemies/drydock.gd")
 signal speech(keys: Array)
 var game: GameSession
@@ -32,6 +33,8 @@ var spec: Dictionary
 var pickup := ""
 var steps: Array
 var calm := false
+var knock_at := -1
+var replied_at := -1
 
 func _init(session: GameSession, data: Dictionary) -> void:
 	game = session
@@ -60,7 +63,8 @@ func _init(session: GameSession, data: Dictionary) -> void:
 		if deck.key == "L04A":
 			used.HOMES = true
 			used.AIRFLOW = true
-		done[objective] = true
+		if current_step().is_empty():
+			done[objective] = true
 	if deck.key == "L05C":
 		for code in data.get("valves", []):
 			if code in steps:
@@ -139,7 +143,10 @@ func _clear() -> void:
 
 func _spawn_boss(tick: int) -> void:
 	var machine := MACHINE.instantiate()
-	machine.set_script(DOCK if deck.key == "L06C" else SCALE)
+	match deck.key:
+		"L06C": machine.set_script(DOCK)
+		"L09C": machine.set_script(CRANE)
+		_: machine.set_script(SCALE)
 	boss = machine
 	var at: Vector3 = spec.location
 	boss.position = Deck.p(at.x, at.y, at.z)
@@ -147,6 +154,8 @@ func _spawn_boss(tick: int) -> void:
 	boss.mount(deck, rules, hero, game.query, tick)
 	boss.position.y -= boss.height * 0.5
 	boss.reset_physics_interpolation()
+	if boss is RescueCrane:
+		boss.spoken.connect(speech.emit)
 	boss.opened.connect(_expose)
 	boss.landed.connect(_weight)
 	boss.phase_changed.connect(_phase)
@@ -248,10 +257,14 @@ func can_use(code: String) -> bool:
 		return false
 	if code.begins_with("Z"):
 		return true
-	if code.begins_with("R"):
+	if V.trials(code):
 		return deck.opened
 	if code == "PHOTO":
 		return done.has("FLOW")
+	if code == "WINDOW":
+		return false
+	if code == "TESTIMONY":
+		return used.has("W5") and used.has("WINDOW")
 	if code == "W3":
 		return used.has("HOMES") and used.has("AIRFLOW")
 	return game.cleared or code == pickup or code == "BADGE"
@@ -280,7 +293,7 @@ func _scan() -> String:
 
 func _interact(code: String) -> void:
 	var point: Vector3 = deck.markers[code]
-	if code.begins_with("R"):
+	if V.trials(code):
 		if deck.opened:
 			game.travel.emit(code)
 		return
@@ -305,6 +318,8 @@ func _interact(code: String) -> void:
 		speech.emit(["BRAM_EMPTY" if code == "HOMES" else "BRAM_AIR"])
 		if used.has("HOMES") and used.has("AIRFLOW"):
 			speech.emit(["IVA_LEAK", "TIM_TEA"])
+	if code == "TESTIMONY":
+		speech.emit(["IVA_TESTIMONY", "IVA_SIGNED"])
 	if code in steps:
 		if current_step().is_empty():
 			done[objective] = true
@@ -382,7 +397,30 @@ func support_impact(enemy: Runner) -> void:
 			game.meter.special = true
 			return
 
+func by_window() -> bool:
+	var camera := hero.camera
+	return game.palm.in_sector(camera.global_position, -camera.global_basis.z, deck.markers.WINDOW)
+
+func _doorstep(cmd: CommandFrame) -> void:
+	if used.has("WINDOW"):
+		return
+	if knock_at < 0:
+		if hero.global_position.z > -7:
+			return
+		knock_at = cmd.tick
+	var age := cmd.tick - knock_at
+	var pos: Vector3 = deck.markers.WINDOW
+	if age <= V.knock_interval * 2 and age % V.knock_interval == 0:
+		game.cue.emit(&"knock", pos)
+	if age >= V.knock_interval * 2 and (age >= V.response_ticks or (cmd.tapped(&"palm") and by_window())):
+		used.WINDOW = true
+		replied_at = cmd.tick
+		game.cue.emit(&"reply", pos)
+		speech.emit(["IVA_HERE"])
+
 func update(cmd: CommandFrame) -> void:
+	if deck.key == "L07A":
+		_doorstep(cmd)
 	if deck.key == "R2":
 		_dry_steps(cmd)
 	elif hero.grounded and hero.global_position.y > -0.1:
@@ -401,4 +439,6 @@ func update(cmd: CommandFrame) -> void:
 		deck.open()
 		game.cue.emit(&"clear", Deck.p(0, deck.depth, 2))
 	if deck.opened and hero.position.z < -deck.depth - 0.85:
+		if deck.key == "L09C" and not used.has("TOKEN"):
+			_interact("TOKEN")
 		game.finish()

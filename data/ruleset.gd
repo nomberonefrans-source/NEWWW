@@ -433,6 +433,38 @@ extends Resource
 @export var organ_interval := 288
 @export var organ_open := 84
 
+@export_group("B3 Second Hand")
+@export var crane_hp := 2450
+@export var crane_hull := 0.8
+@export var crane_motor := 1.4
+@export var crane_hand_hp := 160
+@export var crane_window := 120
+@export var crane_reveal := 156
+@export var crane_lock := 300
+@export var crane_grab_warn := 51
+@export var crane_grab_width := 3.0
+@export var crane_grab_length := 18.0
+@export var crane_drag := 30
+@export var crane_grab_damage := 30
+@export var crane_cut_warn := 66
+@export var crane_wire_hp := 36
+@export var crane_wire_damage := 18
+@export var crane_throw_warn := 39
+@export var crane_throw_gap := 45
+@export var crane_throw_damage := 12
+@export var crane_velocity := 22.0
+@export var crane_throw_spread := 11.0
+@export var crane_cabin_warn := 60
+@export var crane_cabin_radius := 5.0
+@export var crane_cabin_damage := 36
+@export var crane_shock := 14
+@export var crane_wave_speed := 13.0
+@export var crane_wave_height := 0.7
+@export var crane_recover := 57
+@export var crane_final := 180
+@export var crane_phase_two := 0.55
+@export var crane_phase_three := 0.20
+
 @export_group("Supply")
 @export var terrain_shield := 36
 @export var ampoule_amount := 12
@@ -459,11 +491,12 @@ func tune(mode: String) -> void:
 				"gauge_windup", "roller_windup", "scale_gun_warn", "scale_drop_warn",
 				"scale_sweep_warn", "scale_gust_warn", "caisson_windup", "seam_windup", "seam_solo_windup",
 				"dock_wash_warn", "dock_comb_warn", "dock_spin_warn", "dock_bite_warn",
-				"compass_windup", "basket_windup", "basket_warmup", "magnet_windup", "organ_windup"]:
+				"compass_windup", "basket_windup", "basket_warmup", "magnet_windup", "organ_windup",
+				"crane_grab_warn", "crane_cut_warn", "crane_throw_warn", "crane_cabin_warn"]:
 			set(key, ceili(get(key) * raid_warning))
 	elif mode == "STORM":
 		received = storm_damage
 		for key in ["runner_interval", "gunner_interval", "gull_interval", "shield_interval",
 				"gauge_interval", "roller_interval", "scale_recover", "caisson_interval", "seam_interval", "seam_solo_interval", "dock_recover",
-				"compass_interval", "basket_interval", "basket_cooldown", "magnet_interval", "organ_interval"]:
+				"compass_interval", "basket_interval", "basket_cooldown", "magnet_interval", "organ_interval", "crane_recover"]:
 			set(key, maxi(18, ceili(get(key) * storm_interval)))

@@ -149,6 +149,7 @@ func advance(tick: int, walking: bool, speech := false) -> void:
 
 func _cue(event: StringName, _at: Vector3) -> void:
 	match event:
+		&"knock", &"reply": play(event, &"Machinery", -4)
 		&"project": play(&"project", &"Machinery", -6)
 		&"hook": play(&"hook", &"Weapon", -2)
 		&"slam", &"weight", &"wreck", &"resonate": play(&"crash", &"Machinery", -3)
