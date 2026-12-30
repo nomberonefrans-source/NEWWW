@@ -31,6 +31,7 @@ signal trace(start: Vector3, end: Vector3, mode: StringName)
 signal effect(mode: StringName, point: Vector3)
 signal mechanism(zone: Object, amount: int)
 signal chained(targets: int)
+signal silenced
 
 var discharge := Callable()
 
@@ -178,6 +179,12 @@ func _detonate(tick: int) -> void:
 	for enemy in hits.enemies:
 		var point := enemy.centre()
 		if point.distance_to(resonator) <= rules.resonator_radius and query.clear(resonator, point):
+			if enemy is Specialist and enemy.kind == Runner.Kind.SEAM and enemy.connected_until > tick:
+				enemy.disconnect_beam()
+				silenced.emit()
+			elif enemy.guarded(tick) and enemy.guard is Specialist:
+				enemy.guard.disconnect_beam()
+				silenced.emit()
 			enemy.silent_until = tick + rules.silence_ticks
 			hits.hit(enemy, rules.resonator_damage, &"RESONANCE", resonator, 5, null, attack)
 	var delta := hero.global_position - resonator

@@ -41,7 +41,8 @@ func _spawn(enemy: Runner) -> void:
 	_check(not seen.has(enemy.id), "unique life")
 	seen[enemy.id] = weakref(enemy)
 	spawned += 1
-	budget += V.costs[enemy.kind]
+	if not enemy.owner_id:
+		budget += V.costs[enemy.kind]
 
 func _close(number: int) -> void:
 	expected += 1

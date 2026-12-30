@@ -5,6 +5,7 @@ extends RefCounted
 
 const V := preload("res://data/voyage.tres")
 const SPECIAL := preload("res://actors/enemies/specialist.gd")
+const ADVANCED := preload("res://actors/enemies/rig_specialist.gd")
 const MACHINE := preload("res://actors/enemies/runner.tscn")
 
 signal warning(point: Vector3)
@@ -78,6 +79,10 @@ func _free_wave(number: int) -> void:
 	var kinds := [1, 1, 1, 2, 2, 2, 3, 4]
 	if number > 3:
 		kinds.append_array([5, 6, 7, 8])
+	if number > 5:
+		kinds.append_array([9, 10, 11])
+	if number > 8:
+		kinds.append(12)
 	while left > 0:
 		var options: Array[int] = []
 		for kind: int in kinds:
@@ -121,6 +126,9 @@ func _free(point: Vector3, kind: int) -> bool:
 	if kind == Runner.Kind.CAISSON:
 		_capsule.height = rules.caisson_size
 		_capsule.radius = rules.caisson_radius
+	if kind in [Runner.Kind.COLLECTOR, Runner.Kind.ORGAN]:
+		_capsule.height = rules.magnet_size if kind == Runner.Kind.COLLECTOR else rules.organ_size
+		_capsule.radius = rules.magnet_radius if kind == Runner.Kind.COLLECTOR else rules.organ_radius
 	var probe := PhysicsShapeQueryParameters3D.new()
 	probe.shape = _capsule
 	probe.collision_mask = Layers.HERO_MOVE
@@ -128,7 +136,7 @@ func _free(point: Vector3, kind: int) -> bool:
 	var space := deck.get_world_3d().direct_space_state
 	if not space.intersect_shape(probe, 1).is_empty():
 		return false
-	if kind != Runner.Kind.GULL:
+	if kind not in [Runner.Kind.GULL, Runner.Kind.NEST]:
 		return not query.clear(point + Vector3.UP * 0.08, point + Vector3.DOWN * 0.08)
 	return true
 
@@ -143,6 +151,8 @@ func _port(kind: int, fallback: bool) -> Vector3:
 		var point: Vector3 = candidates[at]
 		if kind == Runner.Kind.GULL:
 			point.y += rules.gull_height
+		elif kind == Runner.Kind.NEST:
+			point.y += rules.basket_height
 		if not _free(point, kind):
 			continue
 		if not fallback:
@@ -190,6 +200,39 @@ func _issue(tick: int) -> void:
 		_next_issue = tick + rules.port_spacing
 		return
 
+func _brood(parent: Runner, tick: int) -> void:
+	var room := rules.basket_children
+	for living in roster:
+		if living.owner_id == parent.id:
+			room -= 1
+	for entry in warnings:
+		if entry.get("owner", 0) == parent.id or (entry.retry and entry.retry.owner_id == parent.id):
+			room -= 1
+	var sites := deck.ports.duplicate()
+	sites.append_array(deck.reserve)
+	var centre := parent.global_position
+	for ring in range(1, 4):
+		for i in range(8):
+			var point := centre + Vector3.RIGHT.rotated(Vector3.UP, i * PI / 4) * ring * 2.72
+			var floor_hit := query.ray(point, point + Vector3.DOWN * 12, Layers.WORLD)
+			if not floor_hit.is_empty() and floor_hit.normal.y > 0.98:
+				sites.append(floor_hit.position)
+	sites.sort_custom(func(a: Vector3, b: Vector3) -> bool:
+		return centre.distance_squared_to(a) < centre.distance_squared_to(b))
+	for point in sites:
+		if room <= 0 or roster.size() + warnings.size() >= V.list_limit or threat() >= budget:
+			break
+		if _free(point, Runner.Kind.SKATE):
+			warnings.append({"kind": Runner.Kind.SKATE, "point": point, "until": tick + rules.port_ticks,
+				"owner": parent.id, "retry": null})
+			warning.emit(point)
+			room -= 1
+
+func _cancel_brood(owner_id: int) -> void:
+	for i in range(warnings.size() - 1, -1, -1):
+		if warnings[i].get("owner", 0) == owner_id:
+			warnings.remove_at(i)
+
 func _deploy(index: int, tick: int) -> void:
 	var order := warnings[index]
 	warnings.remove_at(index)
@@ -204,13 +247,28 @@ func _deploy(index: int, tick: int) -> void:
 			order.until = tick + rules.port_ticks
 			warnings.append(order)
 			warning.emit(order.point)
+		elif order.has("owner"):
+			var new_point := _port(kind, true)
+			if new_point.is_finite():
+				order.point = new_point
+				order.until = tick + rules.port_ticks
+				warnings.append(order)
+				warning.emit(new_point)
 		else:
 			requests.push_front(kind)
 		return
 	var behind := hero.camera.global_position.direction_to(point).dot(-hero.camera.global_basis.z) < 0.0
 	if not enemy:
 		enemy = MACHINE.instantiate()
-		if kind >= Runner.Kind.SEAM:
+		enemy.owner_id = order.get("owner", 0)
+		if kind >= Runner.Kind.COMPASS:
+			enemy.set_script(ADVANCED)
+			enemy.allies = roster
+			enemy.sockets = deck.sockets
+			if kind == Runner.Kind.NEST:
+				enemy.brood_requested.connect(_brood)
+				enemy.died.connect(_cancel_brood.bind(_next_id))
+		elif kind >= Runner.Kind.SEAM:
 			enemy.set_script(SPECIAL)
 			enemy.allies = roster
 		enemy.position = point
@@ -276,6 +334,8 @@ func _rescue(enemy: Runner, tick: int) -> bool:
 	var point := _port(enemy.kind, true)
 	if not point.is_finite():
 		return false
+	if enemy.wire:
+		enemy.wire.disarm()
 	if enemy is Specialist:
 		enemy.disconnect_beam()
 	enemy.visible = false

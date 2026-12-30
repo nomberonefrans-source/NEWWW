@@ -8,6 +8,8 @@ var machine: Runner
 var special: SpecialArt
 const Hull := preload("res://actors/enemies/art/dock_workers.gd")
 const DockRig := preload("res://actors/enemies/art/drydock_rig.gd")
+const Rigging := preload("res://actors/enemies/art/riggers.gd")
+var rigging: Rigging
 var shell: Hull
 var dock: DockRig
 var brine: Node3D
@@ -22,6 +24,9 @@ func build(enemy: Runner) -> void:
 		Runner.Kind.SKATE, Runner.Kind.SIGNAL, Runner.Kind.GULL, Runner.Kind.SHIELD, Runner.Kind.GAUGE, Runner.Kind.ROLLER:
 			shell = Hull.new()
 			shell.build(enemy)
+		Runner.Kind.COMPASS, Runner.Kind.NEST, Runner.Kind.COLLECTOR, Runner.Kind.ORGAN:
+			rigging = Rigging.new()
+			rigging.build(machine)
 		Runner.Kind.SCALE:
 			balance = Balance.new()
 			balance.build(machine)
@@ -61,7 +66,7 @@ func _status() -> void:
 	shadow.position.y = 0.057
 	alarm = A.pivot(machine.facing, "Warning", Vector3(0, machine.height + (1.16 if machine.kind in [Runner.Kind.SKATE, Runner.Kind.SEAM] else 0.71), 0))
 	b = A.new(alarm)
-	if machine.kind in [Runner.Kind.SIGNAL, Runner.Kind.SEAM]:
+	if machine.kind in [Runner.Kind.SIGNAL, Runner.Kind.SEAM, Runner.Kind.NEST, Runner.Kind.ORGAN]:
 		b.arc(Vector3.ZERO, 0.32, 0.082, 0.081, A.WARM, true, 0.43, 16)
 	elif machine.parryable:
 		for sign_: int in [-1, 1]:
@@ -82,13 +87,15 @@ func sync(tick: int) -> void:
 	var fraction := 0.0
 	if warning:
 		fraction = 1.0 - float(machine.until - tick) / maxi(1, machine.windup)
+	if rigging:
+		rigging.sync(tick, fraction)
 	if special:
 		special.sync(tick, fraction)
 	brine.visible = tick < machine.wet_until
 	brine.rotation.y = tick * 0.09
 	spike.visible = tick < machine.pin_until or tick < machine.anchor_until
 	if shadow:
-		shadow.visible = machine.is_on_floor() or (machine.state == Runner.State.WAIT and machine.kind != Runner.Kind.GULL)
+		shadow.visible = machine.is_on_floor() or (machine.state == Runner.State.WAIT and machine.kind not in [Runner.Kind.GULL, Runner.Kind.NEST])
 		if shadow.visible:
 			var normal := machine.get_floor_normal() if machine.is_on_floor() else Vector3.UP
 			shadow.basis = Basis(Quaternion(Vector3.UP, normal)) * (1.51 * machine.hurt_radius)

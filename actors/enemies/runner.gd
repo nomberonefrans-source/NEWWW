@@ -32,6 +32,7 @@ var pending_hit := false
 var impact_amount := 0
 var lift := 0.0
 var gate_z := INF
+var wire: SawWire
 var waypoint := Vector3.INF
 var escort := Vector3.INF
 var has_ticket := true

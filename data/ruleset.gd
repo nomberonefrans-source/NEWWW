@@ -374,6 +374,65 @@ extends Resource
 @export var dock_phase_two := 0.65
 @export var dock_phase_three := 0.30
 
+@export_group("Wire anchors")
+@export var compass_hp := 96
+@export var compass_speed := 9.0
+@export var compass_windup := 51
+@export var compass_interval := 330
+@export var compass_reach := 25.0
+@export var compass_damage := 16
+@export var compass_pin := 24
+@export var wire_radius := 0.064
+@export var wire_socket := 0.38
+@export var wire_life := 240
+@export var wire_delay := 60
+
+@export_group("Hanging basket")
+@export var basket_hp := 120
+@export var basket_speed := 3.0
+@export var basket_height := 3.7
+@export var basket_windup := 72
+@export var basket_interval := 420
+@export var basket_interrupt := 48
+@export var basket_children := 2
+@export var basket_charges := 2
+@export var basket_warmup := 48
+@export var basket_cooldown := 138
+@export var basket_distance := 26.0
+@export var basket_damage := 16
+@export var basket_velocity := 12.0
+
+@export_group("Electromagnet")
+@export var magnet_hp := 285
+@export var magnet_speed := 4.0
+@export var magnet_size := 2.55
+@export var magnet_radius := 0.87
+@export var magnet_reach := 12.0
+@export var magnet_angle := 60.0
+@export var magnet_windup := 60
+@export var magnet_pull := 39
+@export var magnet_drag := 9.0
+@export var magnet_strike := 3.0
+@export var magnet_damage := 34
+@export var magnet_interval := 300
+@export var magnet_interrupt := 50
+@export var magnet_recovery := 92
+
+@export_group("Pipe organ")
+@export var organ_hp := 360
+@export var organ_speed := 2.5
+@export var organ_size := 3.16
+@export var organ_radius := 0.91
+@export var organ_reach := 31.0
+@export var organ_windup := 54
+@export var organ_angles := PackedFloat32Array([-24, -12, 0, 12, 24])
+@export var organ_damage := 12
+@export var organ_projectile := 21.0
+@export var organ_delay := 54
+@export var organ_beam := 28
+@export var organ_interval := 288
+@export var organ_open := 84
+
 @export_group("Supply")
 @export var terrain_shield := 36
 @export var ampoule_amount := 12
@@ -399,10 +458,12 @@ func tune(mode: String) -> void:
 		for key in ["runner_windup", "gunner_windup", "gull_windup", "shield_windup",
 				"gauge_windup", "roller_windup", "scale_gun_warn", "scale_drop_warn",
 				"scale_sweep_warn", "scale_gust_warn", "caisson_windup", "seam_windup", "seam_solo_windup",
-				"dock_wash_warn", "dock_comb_warn", "dock_spin_warn", "dock_bite_warn"]:
+				"dock_wash_warn", "dock_comb_warn", "dock_spin_warn", "dock_bite_warn",
+				"compass_windup", "basket_windup", "basket_warmup", "magnet_windup", "organ_windup"]:
 			set(key, ceili(get(key) * raid_warning))
 	elif mode == "STORM":
 		received = storm_damage
 		for key in ["runner_interval", "gunner_interval", "gull_interval", "shield_interval",
-				"gauge_interval", "roller_interval", "scale_recover", "caisson_interval", "seam_interval", "seam_solo_interval", "dock_recover"]:
+				"gauge_interval", "roller_interval", "scale_recover", "caisson_interval", "seam_interval", "seam_solo_interval", "dock_recover",
+				"compass_interval", "basket_interval", "basket_cooldown", "magnet_interval", "organ_interval"]:
 			set(key, maxi(18, ceili(get(key) * storm_interval)))

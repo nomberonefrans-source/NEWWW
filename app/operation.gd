@@ -44,6 +44,8 @@ func _init(session: GameSession, data: Dictionary) -> void:
 	spec = V.decks[deck.key]
 	if V.chapter(deck.key) == "L05":
 		game.tools.chained.connect(_chain)
+	if V.chapter(deck.key) == "L07":
+		game.tools.silenced.connect(_special)
 	if deck.key == "L05B":
 		game.tools.discharge = AirDecks.drain
 	steps = V.steps(deck.key)
@@ -219,6 +221,7 @@ func _rain(tick: int) -> void:
 
 func plan(cmd: CommandFrame) -> void:
 	var tick := cmd.tick
+	hero.wind = Vector3.ZERO
 	hero.conveyor = deck.belt(hero.global_position)
 	if hero.grounded and tick >= _last_pad:
 		for pad in deck.lifts:
@@ -338,6 +341,10 @@ func _dry_steps(cmd: CommandFrame) -> void:
 			_set_lane()
 
 func strike(zone: Object, amount: int) -> void:
+	for enemy in game.enemies:
+		if enemy.wire and enemy.wire.strike(zone, amount):
+			game.cue.emit(&"lock" if enemy.wire.expires < 0 else &"hit", zone.global_position)
+			return
 	for id: String in deck.destructibles:
 		var part: Dictionary = deck.destructibles[id]
 		if part.zone != zone or not part.hp:
@@ -350,6 +357,9 @@ func strike(zone: Object, amount: int) -> void:
 			game.cue.emit(&"lock", part.zone.position)
 			done[id] = true
 		return
+
+func _special() -> void:
+	game.meter.special = true
 
 func _chain(targets: int) -> void:
 	if targets >= rules.arc_damage.size():

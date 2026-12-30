@@ -22,6 +22,7 @@ var markers := {}
 var ports: Array[Vector3] = []
 var reserve: Array[Vector3] = []
 var rings: Array[Vector3] = []
+var sockets: Array[PackedVector3Array] = []
 var lifts: Array[Vector3] = []
 var pads: Array[Vector3] = []
 var targets: Array[Area3D] = []
@@ -196,7 +197,12 @@ func _lane(d: float, target: Vector3, altitude := 0.0, offset := 0.0) -> void:
 	equipment.add_child(receiver)
 	targets.append(receiver)
 
+func socket(a: Vector3, b: Vector3) -> void:
+	sockets.append(PackedVector3Array([a, b]))
+
 func _outside() -> void:
+	socket(p(-8, 12, 1), p(8, 12, 1))
+	socket(p(-8, 45, 1), p(8, 45, 1))
 	# A shipyard open to the sky. Two longitudinal galleries, three cross
 	# routes, low launch wells and diagonal overpasses leave the centre open.
 	for side: int in [-1, 1]:

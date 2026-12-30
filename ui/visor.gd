@@ -403,10 +403,11 @@ func _boss() -> void:
 func _warnings() -> void:
 	var camera := game.hero.camera
 	for machine in game.enemies:
-		if machine.state != Runner.State.WINDUP:
+		var holding := machine.state == Runner.State.SALVO and machine.kind in [Runner.Kind.ORGAN, Runner.Kind.COLLECTOR]
+		if machine.state != Runner.State.WINDUP and not holding:
 			continue
 		var at := machine.centre()
-		var danger := machine.kind == Runner.Kind.GAUGE or (not machine.parryable and not machine.ranged)
+		var danger := machine.kind in [Runner.Kind.GAUGE, Runner.Kind.COMPASS, Runner.Kind.CAISSON] or (holding and machine.kind == Runner.Kind.ORGAN) or (not machine.parryable and not machine.ranged)
 		var color := RED if danger else (GOLD if machine.parryable else WARM)
 		var screen := camera.unproject_position(at) / zoom
 		var outside := camera.is_position_behind(at) or not Rect2(Vector2(52, 85), view - Vector2(104, 226)).has_point(screen)
@@ -414,11 +415,14 @@ func _warnings() -> void:
 			_indicator(at, color, false)
 		elif not machine.boss:
 			var radius := clampf(513.0 / maxf(3.0, at.distance_to(camera.global_position)), 19.0, 96.0)
-			var strength := 1.0 - clampf(float(machine.until - game.tick) / machine.windup, 0, 1)
+			var charge := machine.windup
+			if holding:
+				charge = game.rules.organ_delay if machine.kind == Runner.Kind.ORGAN else game.rules.magnet_pull
+			var strength := 1.0 - clampf(float(machine.until - game.tick) / charge, 0, 1)
 			var top := screen + Vector2.UP * (radius * 1.3 + 11)
 			_rect(top.x - 27, top.y - 2, 54, 6, INK)
 			_rect(top.x - 26, top.y - 1, 52 * strength, 4, color)
-			if machine.kind == Runner.Kind.GAUGE:
+			if machine.kind == Runner.Kind.GAUGE or (holding and machine.kind == Runner.Kind.ORGAN):
 				var hit := machine.target_point
 				if not camera.is_position_behind(hit):
 					draw_line(screen, camera.unproject_position(hit) / zoom, RED, 2.0)

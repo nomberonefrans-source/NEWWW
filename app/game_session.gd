@@ -313,6 +313,8 @@ func _glove() -> void:
 			continue
 		if enemy.parryable and (enemy.pending_hit or enemy.attacking):
 			palm.parry(false)
+			if V.chapter(stage) == "L08" and enemy.kind == Runner.Kind.COLLECTOR:
+				meter.special = true
 			enemy.stun(tick)
 			hits.hit(enemy, rules.parry_damage, &"PARRY", eye)
 			return
@@ -323,6 +325,8 @@ func _glove() -> void:
 		hits.hit(closest, rules.palm_damage, &"PALM", eye)
 
 func _contact(enemy: Runner, motion: PlayerMotor.Motion) -> void:
+	if enemy.wire:
+		_attack(enemy.wire.cross(tick, motion, hero.hull.shape.height), enemy.kind)
 	var trips := field.cross(enemy.id, enemy.previous, enemy.global_position, enemy.height, enemy.hurt_radius)
 	if trips > 0:
 		if not enemy.boss:
@@ -357,6 +361,12 @@ func _snap(cmd: CommandFrame) -> void:
 	var victims := 0
 	var crossed := false
 	for enemy in enemies:
+		if enemy.wire and enemy.wire.expires > tick:
+			for burst in batch.bursts:
+				if burst.hits(enemy.wire.a, query) or burst.hits(enemy.wire.b, query):
+					enemy.wire.disarm()
+					cue.emit(&"lock", enemy.wire.a)
+					break
 		var damaged := false
 		var point := enemy.centre()
 		for burst in batch.bursts:
