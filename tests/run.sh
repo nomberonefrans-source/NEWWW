@@ -22,12 +22,13 @@ run_case() {
         printf '%s\n' "$output" >&2
         exit 1
     fi
-    grep -E '^(T[0-9]|RATE|M0|BENCH|LESSON|EXTRA|INPUT|TOOLS|VOYAGE|FLOW|MOTION|STRESS)' <<<"$output" || true
+    grep -E '^(T[0-9]|RATE|M0|BENCH|LESSON|EXTRA|INPUT|TOOLS|VOYAGE|FLOW|MOTION|STRESS|EXHIBIT)' <<<"$output" || true
 }
 run_case 'Godot Engine' --import
 run_case '0 failed' --script tests/profiles.gd
 run_case '0 failed' --fixed-fps 60 --quit-after 1300 tests/boot.tscn
 run_case '0 failed' --fixed-fps 60 --quit-after 1350 tests/flow.tscn
+run_case '0 failed' --fixed-fps 60 --quit-after 450 tests/exhibit.tscn
 baseline=""
 for fps in 30 60 120 144 165 240 360 500; do
     printf 'Render cadence %s fps\n' "$fps"

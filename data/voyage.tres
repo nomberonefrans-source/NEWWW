@@ -14,7 +14,7 @@ missions = {
 }
 costs = PackedInt32Array(0, 1, 2, 2, 3, 3, 5, 3, 5, 3, 4, 5, 6, 0, 0, 0, 0)
 decks = {
-"L01A": {"size": Vector3(18, 40, 10), "next": "L01B", "waves": [[1]], "intro": ["ADA_ZERO", "IVA_WINDOWS", "ADA_LAMPS"]},
+"L01A": {"size": Vector3(18, 40, 10), "next": "L01B", "waves": [[1]], "intro": ["OPENING_1", "OPENING_2", "OPENING_3"]},
 "L01B": {"size": Vector3(26, 28, 12), "next": "L01C", "waves": [[1, 1], [2, 1, 1]], "ports": "NE", "tools": [1], "note": "Z01", "intro": ["IVA_LIGHT"]},
 "L01C": {"size": Vector3(32, 32, 14), "waves": [[2, 2, 1, 1, 1]], "ports": "WN", "tools": [1], "task": "PIPE", "outro": ["TIM_SPOONS", "IVA_SPOONS"]},
 "L02A": {"size": Vector3(20, 24, 10), "next": "L02B", "waves": [[1, 1, 1]], "ports": "N", "tools": [1], "task": "W2", "grant": 2, "intro": ["IVA_CART", "IVA_MANIFEST"]},

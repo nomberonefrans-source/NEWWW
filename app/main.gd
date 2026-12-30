@@ -149,7 +149,12 @@ func _story_state(include_progress: bool) -> Dictionary:
 	snapshot["wounds"] = game.meter.wounds
 	snapshot["deaths"] = game.meter.deaths
 	var hp: int = game.suit.hp if include_progress else int(checkpoint.get("hp", game.rules.max_hp))
-	return {"meter": snapshot, "hp": hp, "assisted": game.assisted, "mode": game.difficulty,
+	var valves: Array[String] = []
+	if not include_progress and game.stage == "L05C":
+		for code: String in game.operation.steps:
+			if game.operation.used.has(code):
+				valves.append(code)
+	return {"valves": valves, "meter": snapshot, "hp": hp, "assisted": game.assisted, "mode": game.difficulty,
 		"returned": "" if include_progress else checkpoint.get("returned", ""), "slot": game.weapon.slot,
 		"issued": not include_progress and V.grant(game.stage) in game.weapon.available}
 

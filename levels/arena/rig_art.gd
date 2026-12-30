@@ -2,6 +2,10 @@ class_name RigArt
 extends RefCounted
 ## Interaction models remain separate from collision and mission rules.
 const A := preload("res://levels/assembly.gd")
+const Gallery := preload("res://levels/arena/air_art.gd")
+const Fittings := preload("res://levels/arena/fittings.gd")
+var fittings := Fittings.new()
+var gallery: Gallery
 var game: GameSession
 var deck: Deck
 var pivots := {}
@@ -17,6 +21,11 @@ var shift: Node3D
 func build(session: GameSession) -> void:
 	game = session
 	deck = session.arena
+	if deck.key.left(3) in ["L04", "L05", "L06", "R2"]:
+		gallery = Gallery.new()
+		gallery.build(deck)
+	if deck.destructibles.has("CASING"):
+		fittings.casing(deck.destructibles.CASING.zone)
 	for code: String in deck.markers:
 		var pivot := A.pivot(deck.equipment, code, deck.markers[code])
 		pivots[code] = pivot
@@ -33,6 +42,8 @@ func build(session: GameSession) -> void:
 				grip.finish()
 			"PIPE": _pipe(pivot)
 			"BADGE", "PIN_L", "PIN_R": _pillar(pivot)
+			"HOMES", "AIRFLOW", "FLOW", "PHOTO", "VALVE_1", "VALVE_2", "VALVE_3", "DIVERT":
+				fittings.build(pivot, code)
 			_: _panel(pivot, code)
 	for i in range(deck.targets.size()):
 		_receiver(i)
@@ -53,12 +64,19 @@ func build(session: GameSession) -> void:
 func _panel(pivot: Node3D, code: String) -> void:
 	var b := A.new(pivot)
 	pivot.rotation.y = -PI * 0.5 * signf(pivot.position.x)
+	if code == "Z05":
+		pivot.rotation.y = 0
+		pivot.scale = Vector3.ONE * 0.4
+		pivot.position.y = 0.58
 	var trial := code.begins_with("R")
 	var tint := A.GOLD if trial else A.TEAL
 	b.box(Vector3.ZERO, Vector3(1.42, 2.09, 0.32), A.DARK)
 	b.box(Vector3(0, 0, 0.166), Vector3(1.19, 1.92, 0.098), A.COPPER)
 	b.box(Vector3(0, 0.24, 0.216), Vector3(0.98, 1.15, 0.091), A.INK)
-	b.sign_text(code, Vector3(0, 0.39, 0.268), 0.37, tint)
+	var id := b.sign_text(code, Vector3(0, 0.39, 0.268), 0.37, tint)
+	# A recording is labelled with its catalogue code. Translating that code
+	# would project the entire diary entry through the room.
+	id.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 	for i in range(4):
 		b.box(Vector3(0.0, -0.28 + i * 0.12, 0.264), Vector3(0.59, 0.04, 0.05), tint, true)
 	b.box(Vector3(0, -0.66, 0.264), Vector3(0.53, 0.18, 0.19), A.DARK)
@@ -160,11 +178,15 @@ func _port() -> Node3D:
 func sync() -> void:
 	var t := game.tick
 	var op := game.operation
+	if gallery:
+		gallery.sync(t, op)
+	fittings.sync(op)
 	exit.visible = deck.opened
 	for key: String in pivots:
 		var node: Node3D = pivots[key]
-		node.visible = not op.used.has(key)
+		node.visible = not op.used.has(key) or fittings.lights.has(key) or key == "PHOTO"
 		if key.begins_with("W") and key.right(1).is_valid_int():
+			node.visible = op.can_use(key)
 			node.rotation.y = 0.013 * t
 		elif key.begins_with("PIN") or key.begins_with("R"):
 			node.visible = node.visible and game.cleared

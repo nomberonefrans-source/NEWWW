@@ -48,6 +48,27 @@ func build(room: Deck) -> void:
 			accent = Color("ad854a")
 			tube = Color("c4b1ff")
 			main_light = Color("d8bdff")
+		"L04":
+			ink = Color("281d1f")
+			panel = Color("704b3d")
+			enamel = Color("e6ce91")
+			accent = Color("bd5734")
+			tube = Color("ffcb70")
+			main_light = Color("ffbd7d")
+		"L05":
+			ink = Color("152a2a")
+			panel = Color("35554c")
+			enamel = Color("cbd396")
+			accent = Color("bd672b")
+			tube = Color("d8ef99")
+			main_light = Color("cee6ac")
+		"L06", "R2":
+			ink = Color("102942")
+			panel = Color("246482")
+			enamel = Color("e8e3c6")
+			accent = Color("b13e2c")
+			tube = Color("8aedf2")
+			main_light = Color("84cee6")
 		"FRE":
 			ink = TAR
 			panel = Color("343345")
@@ -61,7 +82,11 @@ func build(room: Deck) -> void:
 		if part.parent != deck.geometry:
 			continue
 		match part.kind:
-			&"DECK": _tiles(part)
+			&"DECK":
+				if _chapter not in ["L06", "R2"]:
+					_tiles(part)
+			&"TANK", &"GLASS", &"GARDEN", &"VENT", &"LOCKERS", &"TABLE", &"TILE":
+				pass # Detailed fittings are built by the machinery rig.
 			&"RAMP": _ramp(part)
 			&"ROOF": _roof()
 			&"WALL": _wall(signf(part.centre.x))
@@ -182,7 +207,7 @@ func _crate(part: Dictionary) -> void:
 			for i in range(9):
 				var pos := top + Vector3(i * 0.51 - 2.05, -1.52, side * (half.z + 0.14))
 				_spoon(pos)
-	if part.kind == &"PILLAR":
+	if part.kind == &"PILLAR" and _chapter == "L01":
 		b.box(at + Vector3(0, 0, half.z + 0.18), Vector3(0.74, 1.4, 0.09), enamel)
 		b.sign_text("−" if at.x < 0 else "+", at + Vector3(0, 0, half.z + 0.24), 0.97, ink)
 
@@ -192,7 +217,7 @@ func _spoon(at: Vector3) -> void:
 	b.ball(at + Vector3(0, 0.54, 0.045), Vector3(0.225, 0.32, 0.095), A.STEEL_2)
 
 func _roof() -> void:
-	if deck.free_mode:
+	if deck.free_mode or _chapter in ["L05", "L06", "R2"]:
 		return
 	var middle := Vector3(0, height + 0.3, -depth * 0.5)
 	b.box(middle, Vector3(width, 0.56, depth), ink)

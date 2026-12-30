@@ -77,6 +77,12 @@ func _valid(candidate: Dictionary) -> bool:
 		return false
 	if not _number(run.get("slot", 0), 6) or not run.get("issued", false) is bool:
 		return false
+	var valves: Variant = run.get("valves", [])
+	if not valves is Array or valves.size() > V.steps(candidate.checkpoint).size():
+		return false
+	for item in valves:
+		if candidate.checkpoint != "L05C" or item not in V.steps("L05C") or valves.count(item) > 1:
+			return false
 	var values: Dictionary = run.get("meter", {})
 	for key in ["elapsed", "wounds", "deaths", "kills", "points"]:
 		if not _number(values.get(key, 0)):

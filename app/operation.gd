@@ -59,6 +59,12 @@ func _init(session: GameSession, data: Dictionary) -> void:
 			used.HOMES = true
 			used.AIRFLOW = true
 		done[objective] = true
+	if deck.key == "L05C":
+		for code in data.get("valves", []):
+			if code in steps:
+				used[code] = true
+		if current_step().is_empty():
+			done[objective] = true
 	if deck.free_mode:
 		game.weapon.equip(2, -rules.swap_ticks)
 	elif int(data.get("slot", 0)) in game.weapon.available:

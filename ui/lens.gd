@@ -36,6 +36,17 @@ func attach(game: GameSession, prefs: GameOptions) -> void:
 	env.fog_density = 0.011 if open else 0.012
 	env.fog_light_energy = 0.32
 	env.fog_light_color = Color("d06940") if open else Color("436375")
+	match session.stage.left(3):
+		"L04":
+			env.ambient_light_color = Color("dfbda6")
+			env.fog_light_color = Color("ca8744")
+		"L05":
+			env.ambient_light_color = Color("a4cba5")
+			env.fog_light_color = Color("548c77")
+			env.fog_density = 0.018
+		"L06", "R2":
+			env.ambient_light_color = Color("abd3dd")
+			env.fog_light_color = Color("47949f")
 	env.fog_sun_scatter = 0.045
 	env.glow_bloom = 0.026
 	env.glow_strength = 0.88
