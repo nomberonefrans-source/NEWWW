@@ -57,6 +57,21 @@ func _examine(id: String, game: GameSession, rig: RigArt) -> void:
 	if V.boss(id):
 		_check(op.boss != null and main.effects.machines.has(op.boss.id), "mounted boss")
 	match id:
+		"FREE":
+			var debris = main.effects.debris
+			for i in range(14):
+				game.cue.emit(&"wreck", Deck.p(0, 9, 1))
+			debris.update(game.tick + 1, false)
+			_check(not debris.lamp.visible, "flash reduction")
+			_check(debris.scraps.batch.visible_instance_count == debris.MAX_FRAGMENTS, "bounded wreckage")
+			_check(debris.embers.batch.visible_instance_count == debris.MAX_TRAILS, "bounded trails")
+			var count := int(debris.scraps.parts[0].life)
+			debris.update(game.tick + 1, true)
+			_check(debris.lamp.visible and debris.scraps.parts[0].life == count, "one visual step per tick")
+			for i in range(2, 99):
+				debris.update(game.tick + i, true)
+			_check(not debris.lamp.visible and debris.embers.parts.is_empty() and debris.scraps.parts.is_empty(),
+					"independent decay")
 		"L04A":
 			_check(not rig.pivots.W3.visible, "pickup is latched")
 			op._interact("AIRFLOW")

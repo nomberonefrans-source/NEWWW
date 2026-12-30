@@ -40,8 +40,8 @@ void fragment() {
 		metal = 0.07;
 		shine = 0.11;
 	} else if (finish < 3.5) {
-		metal = 0.73;
-		gloss = 0.31;
+		metal = 0.64;
+		gloss = 0.395;
 		shine = 0.55;
 		wear = bevel;
 		if (finish > 2.5) {
@@ -61,7 +61,7 @@ void fragment() {
 		shine = 0.0;
 	} else if (finish < 6.5) {
 		glass = 1.0;
-		gloss = 0.21;
+		gloss = 0.28;
 		metal = 0.34;
 		shine = 0.62;
 		mist = 0.64;
@@ -74,7 +74,7 @@ void fragment() {
 	float grazing = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 3.0);
 	float wet = clamp(0.77 * grain.r + clouds * 0.48 - 0.25, 0.0, 1.0);
 	float scuff = (grain.g - 0.5) * 0.51;
-	base = max(vec3(0.0), base * (0.76 + 0.27 * grain.r + 0.21 * clouds) + scuff * (0.18 + shine));
+	base = max(vec3(0.0), base * (0.818 + 0.16 * grain.r + 0.19 * clouds) + scuff * (0.18 + shine));
 	// Broad cool work lights above, warm slit reflected by machined flats.
 	// These fill specular reflections when a probe isn't available.
 	float sky = smoothstep(0.1, 0.9, reflection.y);
@@ -86,13 +86,13 @@ void fragment() {
 	vec3 reflected = cool * (sky * 0.28 + stripe * 0.95 + grazing * 0.57);
 	reflected += warm * strip_low * (0.36 + 0.49 * length(base));
 	reflected *= shine * (0.69 + 0.35 * wet) * (1.0 + 0.44 * bevel);
-	base *= (0.62 + 0.66 * split + 0.18 * bevel);
+	base *= (0.55 + 0.629 * split + 0.17 * bevel);
 	vec3 fill = base * (0.26 + 0.29 * split + 0.13 * wear + mist);
 	fill += reflected * mix(vec3(1.0), base, 0.45 * metal);
 	fill += base * glass * (0.23 + 0.36 * grazing);
 	ALBEDO = radiance(base) * (1.0 - lamps) * (1.0 - 0.4 * glass);
-	EMISSION = mix(radiance(fill), radiance(COLOR.rgb) * 1.68, lamps);
-	ROUGHNESS = clamp(gloss + 0.16 * (wet - 0.35), 0.2, 1.0);
+	EMISSION = mix(radiance(fill), radiance(COLOR.rgb) * 1.42, lamps);
+	ROUGHNESS = clamp(gloss + 0.107 * (wet - 0.35), 0.267, 1.0);
 	METALLIC = metal;
 	SPECULAR = (1.0 - lamps) * clamp(shine + 0.16, 0.0, 0.85);
 }

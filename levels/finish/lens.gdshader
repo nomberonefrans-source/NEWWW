@@ -22,9 +22,9 @@ float noise(vec2 uv) {
 }
 vec3 film(vec3 c) {
 	float luma = value(c);
-	vec3 v = mix(vec3(luma), c, 1.08);
+	vec3 v = mix(vec3(luma), c, 1.014);
 	vec3 smooth_slope = v * v * (3.0 - 2.0 * v);
-	v = mix(v, smooth_slope, 0.37);
+	v = mix(v, smooth_slope, 0.32);
 	v = max(vec3(0.0), (v - 0.048) * 1.065);
 	float toe = 1.0 - smoothstep(0.0, 0.5, luma);
 	float white = smoothstep(0.47, 1.0, luma);
@@ -47,9 +47,9 @@ void fragment() {
 	vec3 air = textureLod(screen, coord, 4.65).rgb;
 	// Keep the grain in the toe. A restrained local contrast pass keeps
 	// the silhouette of a moving target distinct in the coloured haze.
-	col += clamp((col - local) * 0.31, vec3(-0.052), vec3(0.065));
+	col += clamp((col - local) * 0.196, vec3(-0.052), vec3(0.065));
 	col += max(vec3(0.0), local - vec3(0.60)) * 0.14;
-	col += max(vec3(0.0), air - vec3(0.30)) * vec3(0.28, 0.23, 0.19);
+	col += max(vec3(0.0), air - vec3(0.30)) * vec3(0.21, 0.175, 0.15);
 	vec3 colour = film(col);
 	float rim = smoothstep(0.64, 1.92, radius);
 	colour *= 1.0 - (0.51 * rim + 0.053 * radius);
@@ -57,7 +57,7 @@ void fragment() {
 	vec3 relic = textureLod(flecks, coord * vec2(1.64, 0.93), 0.0).rgb;
 	colour += frost * (vec3(0.40, 0.64, 0.67) * relic.g * 0.32 + vec3(0.11, 0.24, 0.31) * (relic.r - 0.53) * 0.21);
 	float grit = noise(floor(FRAGCOORD.xy) + mod(floor(clock * 12.0), 16.0) * 117.41) - 0.5;
-	colour += grit * (0.068 - 0.036 * value(base)) * grain;
+	colour += grit * (0.056 - 0.031 * value(base)) * grain;
 	// During the eight-tick dash, streaks live on the outer glass only.
 	float azimuth = atan(ndc.y, ndc.x);
 	float band = noise(vec2(floor(azimuth * 131.0), 7.0));

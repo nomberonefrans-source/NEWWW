@@ -110,7 +110,7 @@ func _present() -> void:
 		machines.sync(game)
 	if rigs:
 		rigs.sync()
-	effects.sync()
+	effects.sync(options.values.FLASH)
 	guide.advance()
 	lens.sync(guide)
 	helm.sync(options)

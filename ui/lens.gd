@@ -51,7 +51,7 @@ func attach(game: GameSession, prefs: GameOptions) -> void:
 	env.glow_bloom = 0.026
 	env.glow_strength = 0.88
 	env.glow_hdr_threshold = 1.06
-	env.glow_intensity = 0.74
+	env.glow_intensity = 0.61
 	configure()
 
 func configure() -> void:

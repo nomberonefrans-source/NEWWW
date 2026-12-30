@@ -2,6 +2,8 @@ class_name CombatView
 extends RefCounted
 
 const A := preload("res://levels/assembly.gd")
+const Debris := preload("res://combat/debris.gd")
+var debris := Debris.new()
 var game: GameSession
 var fx: Node3D
 var instances := {}
@@ -14,6 +16,7 @@ var ordnance: ToolArt
 func build(session: GameSession) -> void:
 	game = session
 	fx = game.fx
+	debris.build(game)
 	ordnance = ToolArt.new()
 	ordnance.build(game)
 	game.machine_created.connect(_create_machine)
@@ -108,7 +111,7 @@ func _fire(point: Vector3, normal: Vector3) -> void:
 	_effect(trace, 3, false)
 	if normal.is_zero_approx():
 		return
-	_flash(point, A.ORANGE)
+	debris.burst(point, normal, A.ORANGE, 8)
 	if game.query.ray(point + normal * 0.05, point - normal * 0.03, Layers.WORLD).is_empty():
 		return
 	var mark := A.pivot(fx, "Dimple", point + normal * 0.004)
@@ -120,8 +123,10 @@ func _fire(point: Vector3, normal: Vector3) -> void:
 func _on_cue(event: StringName, point: Vector3) -> void:
 	match event:
 		&"impact", &"lock", &"brake": _flash(point, A.TEAL)
-		&"hit", &"clear": _flash(point, A.GOLD)
-		&"wreck": _shatter(point)
+		&"hit", &"clear", &"reveal":
+			var normal := point.direction_to(game.hero.camera.global_position)
+			debris.burst(point + normal * 0.4, normal, A.GOLD, 8 if event == &"hit" else 18)
+		&"wreck": debris.burst(point, Vector3.ZERO, A.ORANGE, 54, true)
 		&"launch", &"phase", &"supply", &"redirect": _flash(point, A.TEAL)
 		&"resonate", &"splash", &"slam", &"weight", &"blast": ordnance.ripple(point, event)
 
@@ -147,18 +152,8 @@ func _trace(from: Vector3, to: Vector3, kind: StringName) -> void:
 	b.finish()
 	_effect(node, 3 if kind == &"PELLET" else 9, false)
 
-func _shatter(at: Vector3) -> void:
-	var node := A.pivot(fx, "Scrap", at)
-	var b := A.new(node)
-	for i in range(19):
-		var v := Vector3.FORWARD.rotated(Vector3.RIGHT, i * 0.63).rotated(Vector3.UP, i * 0.88)
-		var tint := A.RED if i % 3 == 0 else A.COPPER
-		b.box(v * 0.73, Vector3(0.12, 0.17, 0.21), tint, i % 3 == 0, v * 2.0)
-		b.rod(v * 0.33, v * 0.66, 0.02, A.WARM, true)
-	b.finish()
-	_effect(node, 17, true)
-
-func sync() -> void:
+func sync(flash := true) -> void:
+	debris.update(game.tick, flash)
 	var live := {}
 	for projectile in game.shots.shots:
 		if not instances.has(projectile.id):
